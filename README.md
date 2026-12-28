@@ -18,6 +18,13 @@
   - 精华片段选段工具：`python3 pwa/tools/clip_tool.py --videos "<原视频目录>"`（默认端口 8150）→ `http://127.0.0.1:8150`，设起止点循环试听、导出 `pwa/clips/<编号>.mp4` + `.jpg`，记录在 `pwa/clips.json`。
   - 实测记录与截图：`specs/001-匹克球教程PWA/evidence/`。
 
+- `android/`：**匹克球笔记 Android 版**（产品版本 0.1.0，本地开发包，未上架应用商店）。
+  - Kotlin + Jetpack Compose + Media3/ExoPlayer；包名 `com.wanghoufan.pickleball`，应用名「匹克球笔记」，最低 Android 11（minSdk 30）。
+  - 内置 `assets/data.json`（由 `android/tools/sync_web_data.py` 从 `pwa/` 同步生成）：235 条列表、154 条总结、11 章主题、搜索、章节筛选、总结开关、状态持久化，卡片右上角分享文案与网页版一致并指向 GitHub Pages 网页版。
+  - 点卡片进详情页：顶部 16:9 视频区当前显示「视频待接入」（不跳小红书、不联网）；本地视频/字幕预留位为 App 私有目录 `files/media/<编号>.mp4` + 外挂字幕 `<编号>.zh.srt` / `<编号>.en.srt`（也支持 `.vtt`），当前不预置任何视频，APK 不含 mp4、不申请联网权限；后续走「APK + 视频包导入一次」并实测播放。
+  - 构建：`cd android && JAVA_HOME=/opt/homebrew/opt/openjdk@21 ./gradlew assembleDebug` → `android/app/build/outputs/apk/debug/app-debug.apk`。
+  - 真机验收与截图：`specs/002-匹克球教程安卓版/evidence/QA-安卓版-2026-12-28.md`（红米 Note 11 5G）。
+
 ## 项目信息
 
 - 本地目录：`084-ing-小红书匹克球计划`

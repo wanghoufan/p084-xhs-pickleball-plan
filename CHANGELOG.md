@@ -1,6 +1,13 @@
-# 更新记录｜匹克球教程 PWA
+# 更新记录｜匹克球笔记（网页版 PWA + 安卓版）
 
-## 0.2.0（正式发布 · 2026-12-28）
+## 安卓版 0.1.0（本地开发候选 · 未发布 · 2026-12-28 构建）
+
+- 状态：本地开发包，未上架应用商店、未纳入用户可见更新记录（无设置/关于页，N/A）；不写入「已发布」列表。
+- 构建标识：`android/app/build/outputs/apk/debug/app-debug.apk`（34,794,285 bytes，SHA-256 `64596166ddc6f29e617624fc11a7c018475fe3951dbaa0e9367c6233e6f843a7`）
+- 内容：原生 Kotlin + Compose + Media3；内置 235 条/154 条总结/11 章；搜索、章节筛选、总结开关、状态持久化、卡片分享（指向网页版）、详情页 16:9「视频待接入」与本地视频/外挂字幕预留；APK 不含视频、无 INTERNET 权限。
+- SDD 证据指针：`specs/002-匹克球教程安卓版/evidence/QA-安卓版-2026-12-28.md`
+
+## 0.2.0（网页版正式发布 · 2026-12-28）
 
 - 发布渠道：GitHub Pages `https://wanghoufan.github.io/p084-xhs-pickleball-plan/`（仓库公开，Actions 自动部署 `pwa/`）
 - 构建/部署标识：commit `c71a346`；`pwa/sw.js` 缓存 `p084-pickleball-v15`

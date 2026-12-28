@@ -17,6 +17,7 @@ Pods/
 DerivedData/
 
 # 环境与凭据（永不入库）
+local.properties
 .env
 .env.*
 !.env.example
@@ -34,6 +35,7 @@ secrets.*
 
 # 本地数据与缓存
 *.log
+!evidence/cleanup/*.log
 *.sqlite
 *.sqlite3
 *.db

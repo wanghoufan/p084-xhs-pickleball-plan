@@ -1,8 +1,40 @@
 # HANDOFF
-当前功能：`specs/001-匹克球教程PWA/`（匹克球教程 PWA，产品版本 0.2.0，已上线 https://wanghoufan.github.io/p084-xhs-pickleball-plan/）
-当前进展：T001/T002/T004/T005/T006 已 DONE/PASS；本轮新增 T008 分享按钮（点一下直接复制标题+完整总结+本条直达链接 `#c=编号`，顶部提示已复制，不做多选）DONE/PASS（桌面 390×844 + 红米 Note 11 5G 小米浏览器实测）（证据 `specs/001-匹克球教程PWA/evidence/`，含 `preview-*.png`）；T007（选段工具 `pwa/tools/clip_tool.py`）IMPLEMENTED / PARTIAL；T003（GitHub Pages 上线 + 真机安装验收）TODO / NOT_RUN。
-下一步：① T003 余项：真机「添加到桌面」安装实测（Pages 已上线、仓库已公开、CHANGELOG 已补）；② 等 `/Volumes/西数硬盘 ziyuan/0 资源/匹克球教程` 视频传完，重启 `python3 pwa/tools/clip_tool.py --videos "<该目录>"` 选段导出 `pwa/clips/<编号>.mp4`，再把片段播放器接入卡片「标题 → 片段 → 总结」；③ 第 8–11 章主题名（8 第三拍吊球 / 9 厨房线 / 10 网前截击 / 11 第三拍）为暂定，5-23 文稿与视频疑似错配，待用户确认；④ 改 `pwa/` 记得升 `sw.js` 的 `CACHE`（现 `p084-pickleball-v15`），push 后 Actions 自动部署 Pages；⑤ `xsec_token` 过期按 `agent.md` 红线 + `xiaohongshu-link-collect-local-zh` 重采后再 `python3 pwa/tools/build_data.py`。
-已知指针：增量方案与决策见 `specs/001-匹克球教程PWA/plan.md`「增量方案（2026-12-28 下午）」；踩坑、红线、后台浏览器约定见 `agent.md`；最近复盘 `阶段复盘-2026-12-28-开发轮.md`；实测证据 `specs/001-匹克球教程PWA/evidence/`。
-真实阻塞：无（视频传输属进行中待办）。
-最近更新：2026-12-28 下午：接入 154 条总结、章节主题标题、总结开关、状态持久化、手机端直跳小红书 App、选段小工具；阶段复盘并首次提交推送。2026-12-28 傍晚：新增分享并上线 GitHub Pages；修复 HTTP 假复制（改 Clipboard API + 手动兜底）；HTTPS 真机复制、微信群整条链接点击跳转实测通过，SW `v15`。
-不复制任务状态/验收矩阵。
+
+## §0 常驻指针
+- 项目规范：`AGENTS.md`、`.specify/memory/constitution.md`、`agent.md`（踩坑 / 小红书红线 / SDD 优化建议）。
+- 架构与构建事实：`docs/architecture-facts.md`；风险与待验证：`docs/risks.md`。
+- 功能文档：`specs/001-匹克球教程PWA/`（网页版）、`specs/002-匹克球教程安卓版/`（安卓版）。
+- 验收证据：`specs/001-匹克球教程PWA/evidence/`、`specs/002-匹克球教程安卓版/evidence/`。
+- 阶段复盘：`阶段复盘-2026-12-28-安卓版轮.md`（SDD 对齐、磁盘清理回执、五类产出）。
+
+## §1 当前进展
+- 网页版 PWA v0.2.0 已上线 GitHub Pages，分享/复制/直达链接验收通过；T003 余「添加到桌面」、T007 待真实视频。
+- 安卓版 v0.1.0（本地开发候选）开发/构建/真机验收完成，T001～T006 DONE/PASS；APK SHA-256 `64596166ddc6f29e617624fc11a7c018475fe3951dbaa0e9367c6233e6f843a7`。
+- 手机红米 Note 11 5G（`WGBMXWDIAIFMPFCQ`）已安装安卓版，当前停在干净首页；输入法保持微信输入法双拼未动。
+- 阶段复盘已完成：`check-sdd` PASS（14 Task：DONE 12 / IMPLEMENTED 2），空态证据已补测（`evidence/12-空态-无匹配结果.png`），待确认见 §3。
+
+## §2 下一步
+1. 等用户提供带中英字幕视频包后，另开任务接入 `files/media/<编号>.mp4` + `.zh.srt/.en.srt` 并实测 Media3 播放、双语字幕、全屏横屏。
+2. 网页版 T003 补「添加到桌面」真机实测；T007 等视频到位后用 `clip_tool.py` 实测选段。
+3. 用户确认 8–11 章主题名与 5-23 错配问题后同步两端数据。
+4. 026 管家补 084→S-05 项目索引（不跨项目改）。
+
+## §3 未完成
+- 安卓版：真实视频播放/字幕未测、视频包导入 UI 未做、全屏横屏未做（均超出本轮范围）。
+- 网页版：T003 IMPLEMENTED/PARTIAL、T007 IMPLEMENTED/PARTIAL。
+- 待确认：026 共享环境登记簿 §6.3 未列 084→S-05；`android/app/build` 76.33M 含 APK 待用户确认是否清理。
+- Git 推送未完成：本轮改动已提交本地 `main`（HEAD），`git push origin main` 失败（`~/.gitconfig` 代理 `http://127.0.0.1:7897` 未监听、直连 GitHub 超时）；代理恢复后执行 `git push origin main`。
+
+## §4 红线
+- 小红书：只用单标签 `xhs-login-7b23`，零点击只读、慢节奏；禁止自动发布/批量互动/代运营；目标账号「匹克球笔记」与登录账号「往后翻（运动版）」不混淆。
+- 输入法：用户用微信输入法 + 双拼（`com.tencent.wetype/.plugin.hld.WxHldService`），禁止切换/重置/改输入法。
+- 正式版保护：不覆盖正式包/正式数据/正式站；未授权不 commit/push；不动用户数据与原片；证据至少保留 30 天。
+
+## §5 三日流水
+- 2026-12-28：网页版 PWA 完成总结全量、分享复制修复、Pages 上线、微信群链接跳转实测。
+- 2026-12-28：安卓版 v0.1.0 完成 Compose 工程、数据同步、真机验收（T001～T006 DONE/PASS）。
+- 2026-12-28：阶段复盘（预交接 docs/、SDD 对齐补空态证据、磁盘清理 dry-run、复盘报告落盘）并 jcp 本地提交 `main`（推送因代理未启动未完成，见 §3）。
+
+## §6 接续提示词
+先读 HANDOFF.md §0–§6，按 §2 继续。
+
