@@ -161,12 +161,24 @@
     font-size: 12px; color: var(--muted); min-width: 0;
   }
   .u-text { flex: 1; min-width: 0; font-size: 11.5px; line-height: 1.4; color: #6C7F77; word-break: break-all; }
+  .acts { display: flex; align-items: center; gap: 8px; flex: none; }
   .play-ic {
-    flex: none; align-self: center; width: 30px; height: 30px; border-radius: 50%;
+    flex: none; align-self: center; width: 34px; height: 34px; border-radius: 50%;
     background: var(--accent-weak); color: var(--accent);
     display: inline-flex; align-items: center; justify-content: center;
   }
   .play-ic svg { width: 10px; height: 10px; margin-left: 2px; }
+  .share-btn {
+    flex: none; width: 34px; height: 34px; padding: 0; border-radius: 50%;
+    border: 1px solid var(--line); background: #fff; color: var(--accent);
+    display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    font-family: inherit;
+  }
+  .share-btn svg { width: 17px; height: 17px; }
+  .share-btn:active { background: #EDF6F2; }
+  .share-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .card { cursor: pointer; }
+  .card.target { background: #EDF6F2; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(14,124,90,.15); }
 
   .empty {
     text-align: center; padding: 56px 20px; color: var(--muted);
@@ -224,6 +236,45 @@
   .pnav button:active { background: #EDF6F2; }
   .pnav button[disabled] { opacity: .32; cursor: default; }
   .ppos { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  /* ===== 分享复制提示 ===== */
+  .share-toast {
+    position: fixed; left: 24px; right: 24px; top: calc(12px + env(safe-area-inset-top)); z-index: 70;
+    max-width: 420px; margin: 0 auto;
+    background: #16211D; color: #fff; border-radius: 12px; padding: 11px 14px;
+    font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px;
+    box-shadow: 0 8px 22px rgba(0,0,0,.22);
+    opacity: 0; transform: translateY(-8px); pointer-events: none; transition: opacity .18s ease, transform .18s ease;
+  }
+  .share-toast.show { opacity: 1; transform: translateY(0); }
+  .share-toast .ok {
+    width: 20px; height: 20px; border-radius: 50%; background: #2FBF8A; flex: none;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .share-toast .ok svg { width: 12px; height: 12px; }
+
+  /* ===== 手动复制兜底面板（仅 HTTP 或剪贴板权限被拒时显示） ===== */
+  .copy-sheet { position: fixed; inset: 0; z-index: 80; display: none; }
+  .copy-sheet.open { display: block; }
+  .copy-sheet .mask { position: absolute; inset: 0; background: rgba(12,18,16,.45); }
+  .copy-sheet .panel {
+    position: absolute; left: 0; right: 0; bottom: 0; max-width: 480px; margin: 0 auto;
+    background: #fff; border-radius: 18px 18px 0 0;
+    padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+    box-shadow: 0 -8px 28px rgba(0,0,0,.18);
+  }
+  .copy-sheet h3 { margin: 0 0 6px; font-size: 16px; color: var(--text); }
+  .copy-sheet .hint { margin: 0 0 10px; font-size: 13px; line-height: 1.55; color: var(--muted); }
+  .copy-sheet textarea {
+    width: 100%; min-height: 150px; box-sizing: border-box; resize: none;
+    border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
+    font-size: 15px; line-height: 1.55; color: var(--text); background: #F8FAF9;
+    font-family: inherit;
+  }
+  .copy-sheet .sheet-close {
+    width: 100%; height: 46px; margin-top: 12px; border-radius: 12px; border: 0;
+    background: var(--accent); color: #fff; font-size: 15px; font-weight: 700; font-family: inherit;
+  }
 </style>
 </head>
 <body>
@@ -255,6 +306,23 @@
   <p>视频链接带有时效令牌，过期后会在页内失效，可点播放页右上角「小红书」跳转查看或回到原主页重新获取。</p>
   <p>手机可安装到桌面：iPhone 用 Safari「分享 → 添加到主屏幕」；安卓用浏览器菜单「安装应用 / 添加到主屏幕」。</p>
 </footer>
+
+<!-- ===== 分享复制提示 ===== -->
+<div class="share-toast" id="shareToast" role="status" aria-live="polite">
+  <span class="ok"><svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6.4l2.4 2.4L10 3.4"></path></svg></span>
+  <span id="shareToastText">已复制，去微信粘贴发送给同伴</span>
+</div>
+
+<!-- ===== 手动复制兜底面板 ===== -->
+<div class="copy-sheet" id="copySheet" role="dialog" aria-modal="true" aria-labelledby="copySheetTitle" aria-hidden="true">
+  <div class="mask" id="copySheetMask"></div>
+  <div class="panel">
+    <h3 id="copySheetTitle">复制分享内容</h3>
+    <p class="hint" id="copySheetHint">长按下面文本框 → 全选 → 复制，再去微信粘贴。</p>
+    <textarea id="copySheetText" readonly></textarea>
+    <button class="sheet-close" id="copySheetClose" type="button">关闭</button>
+  </div>
+</div>
 
 <!-- ===== 页内播放器 ===== -->
 <section class="player" id="player" aria-hidden="true" aria-label="视频播放">
@@ -476,28 +544,118 @@
         sumHtml += '</ol>';
       }
       parts.push(
-        '<a class="card" href="#v=' + i + '" data-idx="' + i + '">' +
+        '<div class="card" role="link" tabindex="0" data-idx="' + i + '" data-code="' + esc(it.code || '') + '" aria-label="' + esc((it.code ? it.code + ' ' : '') + it.title) + '">' +
           '<span class="head">' +
             '<span class="code' + (it.code ? '' : ' plain') + '">' + esc(it.code || ('第' + it.ch + '章')) + '</span>' +
             '<span class="main-col"><span class="t">' + esc(it.title) + '</span></span>' +
-            '<span class="play-ic" aria-hidden="true"><svg viewBox="0 0 10 10" fill="currentColor"><path d="M1 0.5v9l8-4.5z"></path></svg></span>' +
+            '<span class="acts">' +
+              '<button class="share-btn" type="button" data-idx="' + i + '" aria-label="分享 ' + esc(it.code || it.title) + '" title="分享这条">' +
+                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"></circle><circle cx="6" cy="12" r="2.6"></circle><circle cx="18" cy="19" r="2.6"></circle><path d="M8.3 10.7l7.4-4.3M8.3 13.3l7.4 4.3"></path></svg>' +
+              '</button>' +
+              '<span class="play-ic" aria-hidden="true"><svg viewBox="0 0 10 10" fill="currentColor"><path d="M1 0.5v9l8-4.5z"></path></svg></span>' +
+            '</span>' +
           '</span>' +
           sumHtml +
-        '</a>'
+        '</div>'
       );
     }
     $('list').innerHTML = parts.join('');
   }
   $('list').addEventListener('click', function (e) {
+    var shareBtn = e.target.closest('.share-btn');
+    if (shareBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      shareItem(Number(shareBtn.getAttribute('data-idx')));
+      return;
+    }
     var card = e.target.closest('.card');
     if (!card) return;
     e.preventDefault();
+    openCard(card);
+  });
+  $('list').addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var card = e.target.closest('.card');
+    if (!card || e.target.closest('.share-btn')) return;
+    e.preventDefault();
+    openCard(card);
+  });
+  function openCard(card) {
     var i = Number(card.getAttribute('data-idx'));
     if (isNaN(i)) return;
     if (isMobile) { persistNow(); openInApp(i); return; }
     history.pushState({ v: i }, '', '#v=' + i);
     showPlayer(i);
+  }
+
+  /* ---------- 分享：点一下直接复制「标题 + 完整总结 + 本条直达链接」 ---------- */
+  var shareToastEl = $('shareToast');
+  var shareToastTimer = null;
+  function itemTitle(it) {
+    var t = String(it.title || '');
+    if (it.code && t.indexOf(it.code) === -1) return it.code + ' ' + t;
+    return t;
+  }
+  function deepLink(it) {
+    if (it.code) return location.origin + location.pathname + '#c=' + encodeURIComponent(it.code);
+    return location.origin + location.pathname + '#v=' + DATA.indexOf(it);
+  }
+  function summaryText(it) {
+    if (!it.summary || !it.summary.length) return '';
+    return it.summary.map(function (s, k) { return (k + 1) + '. ' + s; }).join('\n');
+  }
+  function shareText(it) {
+    var lines = ['【' + itemTitle(it) + '】匹克球教程'];
+    var sum = summaryText(it);
+    if (sum) lines.push('', sum);
+    lines.push('', '👉 点开直达这条：', '', deepLink(it));
+    return lines.join('\n');
+  }
+  function showToast(text) {
+    $('shareToastText').textContent = text;
+    shareToastEl.classList.add('show');
+    clearTimeout(shareToastTimer);
+    shareToastTimer = setTimeout(function () { shareToastEl.classList.remove('show'); }, 2600);
+  }
+  var copySheetEl = $('copySheet');
+  function openCopySheet(text, hint) {
+    $('copySheetHint').textContent = hint;
+    var ta = $('copySheetText');
+    ta.value = text;
+    copySheetEl.classList.add('open');
+    copySheetEl.setAttribute('aria-hidden', 'false');
+    try { ta.focus(); ta.select(); ta.setSelectionRange(0, text.length); } catch (err) {}
+  }
+  function closeCopySheet() {
+    copySheetEl.classList.remove('open');
+    copySheetEl.setAttribute('aria-hidden', 'true');
+  }
+  $('copySheetClose').addEventListener('click', closeCopySheet);
+  $('copySheetMask').addEventListener('click', closeCopySheet);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && copySheetEl.classList.contains('open')) closeCopySheet();
   });
+  function copyText(text) {
+    if (window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return 'ok'; }, function () { return 'denied'; });
+    }
+    return Promise.resolve('insecure');
+  }
+  function shareItem(i) {
+    if (isNaN(i) || i < 0 || i >= DATA.length) return;
+    var it = DATA[i];
+    var text = shareText(it);
+    copyText(text).then(function (res) {
+      if (res === 'ok') {
+        showToast('已复制，去微信粘贴发送给同伴');
+      } else if (res === 'insecure') {
+        openCopySheet(text, '当前是本地 HTTP 预览，浏览器不开放一键复制。长按下面文本框 → 全选 → 复制；正式上线 HTTPS 后可一键复制。');
+      } else {
+        openCopySheet(text, '没有拿到剪贴板权限。请在浏览器弹窗点「允许」后再点分享；或长按下面文本框 → 全选 → 复制。');
+      }
+    });
+  }
 
   /* ---------- 播放器 ---------- */
   var playerEl = $('player'), frameEl = $('pFrame');
@@ -567,6 +725,19 @@
   });
 
   /* ---------- 启动 ---------- */
+  function codeFromHash() {
+    var m = /^#(?:c=)?([0-9]+-[0-9]+)$/.exec(location.hash || '');
+    if (!m) return '';
+    try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; }
+  }
+  var codeHash = codeFromHash();
+  if (codeHash) {
+    /* 从微信分享链接进来：清掉本机筛选，保证这条一定显示，并滚到它、高亮一下 */
+    state.q = ''; state.ch = 0;
+    qInput.value = '';
+    $('searchBox').classList.remove('has-q');
+    restoreY = 0;
+  }
   renderChips();
   renderList();
   var initial = idxFromHash();
@@ -574,12 +745,23 @@
   function restoreScroll() {
     if (restoreY > 0) window.scrollTo(0, restoreY);
   }
-  restoreScroll();
-  requestAnimationFrame(function () {
+  if (codeHash) {
+    var targetEl = $('list').querySelector('.card[data-code="' + codeHash.replace(/"/g, '\\"') + '"]');
+    if (targetEl) {
+      requestAnimationFrame(function () {
+        targetEl.scrollIntoView({ block: 'center' });
+        targetEl.classList.add('target');
+        setTimeout(function () { targetEl.classList.remove('target'); }, 3200);
+      });
+    }
+  } else {
     restoreScroll();
-    persistReady = true;
-  });
-  window.addEventListener('load', restoreScroll);
+    requestAnimationFrame(function () {
+      restoreScroll();
+      persistReady = true;
+    });
+    window.addEventListener('load', restoreScroll);
+  }
 
   /* ---------- Service Worker（离线可用，仅 HTTPS / localhost 生效） ---------- */
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {

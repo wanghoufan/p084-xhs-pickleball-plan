@@ -64,3 +64,12 @@ pwa/
 - 上线授权：用户已确认「这个可以公开这个仓库」「之前我都是用 GitHub Pages」→ T003 授权缺口已消除，上线/部署执行待下一轮（本轮只复盘+提交）。
 - 证据：`evidence/preview-全量总结154条-手机.png`、`preview-总结全宽17px-默认展开-开关.png`、`preview-总结折叠态-展开总结按钮.png`、`preview-第2章主题标题-匹克球进攻.png`、`preview-全部视图-第1章主题标题.png`、`preview-刷新前滚动到4-2.png`、`preview-刷新后仍在4-2.png`、`preview-点卡片直跳小红书App-1-1热身流程.png`。
 - 版本：产品版本 `0.2.0` 候选（未发布）。
+
+## 增量方案（2026-12-28 傍晚：单条分享直接复制）
+
+- 依据：`intent.md`「追加批准与变更（2026-12-28 傍晚：分享功能）」；用户设计确认「可以」后明确「不用多选分享」「点了直接复制并提示」「少一步」。
+- 实现（`pwa/index.html`）：卡片由 `<a>` 改为 `<div class="card" role="link" tabindex="0">`（避免按钮嵌链接），标题行右侧 `.acts` 内加 34px 圆形分享按钮（播放按钮左侧，`stopPropagation` 不触发播放）；点击直接生成分享文本并写剪贴板（HTTPS/localhost 用 `navigator.clipboard.writeText`，非安全上下文/失败回退 `execCommand('copy')`），顶部 toast「已复制，去微信粘贴发送给同伴」2.6s。
+- 分享文本：`【<编号 标题>】匹克球教程` + 空行 + 总结逐条 `1. …` + 空行 + `👉 点开直达这条：<origin><pathname>#c=<编号>`。
+- 直达链接：启动/加载解析 `#c=<编号>`（兼容 `#1-5`），清空搜索词与章节筛选、渲染后 `scrollIntoView({block:'center'})` 并加 `.target` 高亮 3.2s。
+- 缓存：`pwa/sw.js` CACHE 递增至 `p084-pickleball-v13`。
+- 证据：`evidence/design-分享按钮与分享面板方案-2026-12-28.png`（设计稿）、`evidence/preview-卡片分享按钮-手机.png`、`evidence/preview-点分享直接复制并提示-手机.png`、`evidence/QA-T008-2026-12-28.md`。
