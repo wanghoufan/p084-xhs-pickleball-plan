@@ -1,0 +1,17 @@
+{
+  "name": "匹克球笔记 · 教程视频",
+  "short_name": "匹克球教程",
+  "description": "小红书「匹克球笔记」235 条教程视频：标题 + 链接，点开即可在页内嵌入播放。",
+  "lang": "zh-CN",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F3F6F5",
+  "theme_color": "#0E7C5A",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

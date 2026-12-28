@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>匹克球笔记 · 教程视频</title>
+<meta name="description" content="小红书「匹克球笔记」235 条教程视频：标题 + 链接，点开即可在页内嵌入播放。">
+<meta name="theme-color" content="#0E7C5A">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="匹克球教程">
+<style>
+  :root {
+    --bg: #F3F6F5;
+    --card: #FFFFFF;
+    --line: #E1E8E5;
+    --text: #16211D;
+    --muted: #5F7269;
+    --accent: #0E7C5A;
+    --accent-weak: #E6F3EE;
+    --ball: #FFD84D;
+    --danger-bg: #FFF7DB;
+    --danger-text: #7A5A00;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    font-size: 15px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  body.player-open { overflow: hidden; }
+  .top, .filters, main, .footnote { max-width: 760px; margin-left: auto; margin-right: auto; }
+
+  /* ===== 顶部标题区 ===== */
+  .top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: calc(14px + env(safe-area-inset-top)) 16px 10px;
+  }
+  .logo { width: 40px; height: 40px; border-radius: 11px; flex: none; display: block; }
+  .top-text { flex: 1; min-width: 0; }
+  .top h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: .2px; }
+  .sub { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+  .install-btn {
+    flex: none; height: 34px; padding: 0 14px; border-radius: 999px;
+    border: 0; background: var(--accent); color: #fff; font-size: 13px; font-weight: 600;
+    cursor: pointer;
+  }
+  .install-btn:active { opacity: .8; }
+
+  /* ===== 搜索 + 章节筛选（吸顶） ===== */
+  .filters {
+    position: sticky; top: 0; z-index: 5;
+    background: var(--bg);
+    padding: 6px 16px 8px;
+  }
+  .searchrow { display: flex; align-items: center; gap: 8px; }
+  .sumtoggle {
+    flex: none; height: 42px; padding: 0 12px; border-radius: 12px;
+    border: 1px solid var(--line); background: var(--card); color: var(--text);
+    font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    font-family: inherit;
+  }
+  .sumtoggle:active { background: #EDF6F2; }
+  .search { position: relative; flex: 1; min-width: 0; }
+  .search svg {
+    position: absolute; left: 12px; top: 50%; width: 17px; height: 17px;
+    transform: translateY(-50%); color: #7C8D86; pointer-events: none;
+  }
+  .search input {
+    width: 100%; height: 42px; padding: 0 40px 0 36px;
+    border: 1px solid var(--line); border-radius: 12px; background: var(--card);
+    font-size: 15px; color: var(--text); outline: none; appearance: none;
+  }
+  .search input::-webkit-search-cancel-button,
+  .search input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
+  .search input::placeholder { color: #93A29C; }
+  .search input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(14, 124, 90, .12); }
+  .search .clear {
+    position: absolute; right: 4px; top: 4px; width: 34px; height: 34px;
+    border: 0; border-radius: 50%; background: transparent; color: #7C8D86;
+    font-size: 20px; line-height: 1; cursor: pointer; display: none;
+  }
+  .search.has-q .clear { display: block; }
+
+  .chips {
+    display: flex; gap: 8px; overflow-x: auto; padding: 8px 0 2px;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: none; height: 32px; padding: 0 13px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--card); color: var(--text);
+    font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap;
+  }
+  .chip .n { color: var(--muted); font-weight: 400; margin-left: 2px; font-size: 12px; }
+  .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .chip[aria-pressed="true"] .n { color: rgba(255, 255, 255, .82); }
+
+  /* ===== 视频列表 ===== */
+  main { padding: 2px 16px 8px; }
+  .list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .card {
+    min-width: 0;
+    display: block;
+    padding: 12px; border-radius: var(--radius);
+    background: var(--card); border: 1px solid var(--line);
+    color: inherit; text-decoration: none;
+    transition: background-color .12s ease;
+  }
+  .card:hover { background: #FAFDFC; }
+  .card:active { background: #EDF6F2; }
+  .card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .code {
+    flex: none; min-width: 44px; height: 28px; padding: 0 7px; margin-top: 1px;
+    border-radius: 8px; background: var(--accent-weak); color: var(--accent);
+    font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
+    font-variant-numeric: tabular-nums; letter-spacing: .2px;
+  }
+  .code.plain { background: #EEF1F0; color: var(--muted); font-weight: 600; }
+  .ch-head {
+    display: flex; align-items: center; gap: 8px;
+    margin: 12px 2px 0; font-weight: 700; color: var(--text);
+  }
+  .list > .ch-head:first-child { margin-top: 2px; }
+  .ch-head .ch-no {
+    flex: none; padding: 2px 7px; border-radius: 6px;
+    background: var(--accent-weak); color: var(--accent);
+    font-size: 12px; font-weight: 700; letter-spacing: .2px;
+  }
+  .ch-head .ch-name { font-size: 16px; line-height: 1.35; }
+  .list > .ch-head:not(:first-child) { border-top: 1px solid var(--line); padding-top: 12px; }
+  .head { display: flex; align-items: flex-start; gap: 11px; }
+  .main-col { flex: 1; min-width: 0; overflow: hidden; }
+  .t { display: block; font-size: 15.5px; font-weight: 600; line-height: 1.42; color: var(--text); word-break: break-word; }
+  .sum {
+    counter-reset: s; margin: 8px 0 0; padding: 0; list-style: none;
+  }
+  .sum li {
+    counter-increment: s; position: relative; padding-left: 1.55em;
+    font-size: 17px; line-height: 1.62; color: #22332C; margin: 0 0 6px; word-break: break-word;
+  }
+  .sum li:last-child { margin-bottom: 0; }
+  .sum-hidden .sum { display: none; }
+  .sum li::before {
+    content: counter(s) "."; position: absolute; left: 0; top: 0;
+    color: var(--accent); font-weight: 700; font-size: 16px; font-variant-numeric: tabular-nums;
+  }
+  .u {
+    display: flex; align-items: center; gap: 6px; margin-top: 4px;
+    font-size: 12px; color: var(--muted); min-width: 0;
+  }
+  .u-text { flex: 1; min-width: 0; font-size: 11.5px; line-height: 1.4; color: #6C7F77; word-break: break-all; }
+  .play-ic {
+    flex: none; align-self: center; width: 30px; height: 30px; border-radius: 50%;
+    background: var(--accent-weak); color: var(--accent);
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .play-ic svg { width: 10px; height: 10px; margin-left: 2px; }
+
+  .empty {
+    text-align: center; padding: 56px 20px; color: var(--muted);
+  }
+  .empty p { margin: 0 0 14px; font-size: 14.5px; }
+  .empty button {
+    height: 40px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--accent);
+    background: var(--card); color: var(--accent); font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  .footnote {
+    padding: 8px 18px calc(28px + env(safe-area-inset-bottom));
+    font-size: 12px; color: #86958E; line-height: 1.7;
+  }
+  .footnote p { margin: 0 0 4px; }
+
+  /* ===== 页内播放器（全屏浮层） ===== */
+  .player {
+    position: fixed; inset: 0; z-index: 50;
+    display: none; flex-direction: column;
+    background: #fff;
+  }
+  .player.open { display: flex; }
+  .pbar {
+    flex: none; display: flex; align-items: center; gap: 6px;
+    padding: calc(6px + env(safe-area-inset-top)) 10px 6px;
+    border-bottom: 1px solid var(--line); background: #fff;
+  }
+  .pback {
+    flex: none; height: 40px; padding: 0 8px 0 2px; border: 0; background: transparent;
+    color: var(--accent); font-size: 15px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 2px;
+  }
+  .pback svg { width: 20px; height: 20px; }
+  .ptitle {
+    flex: 1; min-width: 0; font-size: 14.5px; font-weight: 600; color: var(--text);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .popen {
+    flex: none; height: 34px; padding: 0 12px; border-radius: 999px;
+    background: var(--accent); color: #fff; text-decoration: none;
+    font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 3px;
+    white-space: nowrap;
+  }
+  .pstage { flex: 1; min-height: 0; background: #0C1210; display: flex; justify-content: center; }
+  .pstage iframe { width: 100%; max-width: 480px; height: 100%; border: 0; display: block; background: #fff; }
+  .pnav {
+    flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line); background: #fff;
+  }
+  .pnav button {
+    height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid var(--line);
+    background: #fff; color: var(--text); font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  .pnav button:active { background: #EDF6F2; }
+  .pnav button[disabled] { opacity: .32; cursor: default; }
+  .ppos { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+
+<div class="filters">
+  <div class="searchrow">
+    <button class="sumtoggle" id="sumToggle" type="button" aria-pressed="true" aria-label="展开或关闭总结">关闭总结</button>
+    <div class="search" id="searchBox">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6" stroke-linecap="round"></path>
+      </svg>
+      <input id="q" type="search" placeholder="搜索标题或编号，如：发球、3-2" autocomplete="off" enterkeyhint="search" aria-label="搜索视频">
+      <button class="clear" id="clearQ" type="button" aria-label="清空搜索">×</button>
+    </div>
+  </div>
+  <nav class="chips" id="chips" aria-label="按章节筛选"></nav>
+</div>
+
+<main>
+  <div class="list" id="list"></div>
+  <div class="empty" id="empty" hidden>
+    <p>没有找到匹配的视频</p>
+    <button type="button" id="resetFilters">清空搜索和章节筛选</button>
+  </div>
+</main>
+
+<footer class="footnote">
+  <p>资料来自小红书账号「匹克球笔记」，按课程编号 1-1 → 11-12 从旧到新排列。</p>
+  <p>视频链接带有时效令牌，过期后会在页内失效，可点播放页右上角「小红书」跳转查看或回到原主页重新获取。</p>
+  <p>手机可安装到桌面：iPhone 用 Safari「分享 → 添加到主屏幕」；安卓用浏览器菜单「安装应用 / 添加到主屏幕」。</p>
+</footer>
+
+<!-- ===== 页内播放器 ===== -->
+<section class="player" id="player" aria-hidden="true" aria-label="视频播放">
+  <div class="pbar">
+    <button class="pback" id="pBack" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+      返回
+    </button>
+    <div class="ptitle" id="pTitle"></div>
+    <a class="popen" id="pOpen" href="#" target="_blank" rel="noopener">小红书 ↗</a>
+  </div>
+  <div class="pstage">
+    <iframe id="pFrame" title="小红书视频播放" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
+  </div>
+  <div class="pnav">
+    <button id="pPrev" type="button">‹ 上一个</button>
+    <span class="ppos" id="pPos"></span>
+    <button id="pNext" type="button">下一个 ›</button>
+  </div>
+</section>
+
+<script src="./data.js"></script>
+<script>
+(function () {
+  'use strict';
+  var DATA = Array.isArray(window.XHS_VIDEOS) ? window.XHS_VIDEOS : [];
+  var $ = function (id) { return document.getElementById(id); };
+
+  var state = { q: '', ch: 0, filtered: [] };
+  /* 章节主题（对应已整理文稿的文件夹名；第 8–11 章按视频内容命名） */
+  var CH_NAMES = {
+    1: '匹克球基础', 2: '匹克球进攻', 3: '匹克球重置', 4: '匹克球反击',
+    5: '匹克球丁克', 6: '匹克球假动作', 7: '匹克球抽球',
+    8: '第三拍吊球', 9: '厨房线', 10: '网前截击', 11: '第三拍'
+  };
+  var playerIdx = -1;
+
+  /* ---------- 本机状态持久化：搜索词 / 章节筛选 / 总结开关 / 滚动位置 ----------
+     刷新网页、从小红书 App 返回、或重新打开都能回到原来的位置，而不是回到最上面。 */
+  var STORE_KEY = 'p084-ui-state';
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(STORE_KEY) || '{}') || {}; } catch (e) { saved = {}; }
+  state.ch = Number(saved.ch) || 0;
+  var restoreY = Math.max(0, Number(saved.y) || 0);
+  var persistReady = false;
+  var persistTimer = null;
+  function persistNow() {
+    try {
+      var y = document.body.classList.contains('player-open') ? restoreY : window.scrollY;
+      restoreY = Math.max(0, Math.round(y));
+      localStorage.setItem(STORE_KEY, JSON.stringify({
+        q: state.q,
+        qRaw: qInput ? qInput.value : (saved.qRaw || ''),
+        ch: state.ch,
+        sumOpen: sumOpen,
+        y: restoreY
+      }));
+    } catch (e) {}
+  }
+  function persistSoon() {
+    if (!persistReady) return;
+    clearTimeout(persistTimer);
+    persistTimer = setTimeout(persistNow, 120);
+  }
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  window.addEventListener('scroll', persistSoon, { passive: true });
+  window.addEventListener('pagehide', persistNow);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) persistNow(); });
+
+  /* ---------- 总结 展开/关闭 开关（默认展开） ---------- */
+  var sumOpen = saved.sumOpen !== false;
+  var sumToggleBtn = $('sumToggle');
+  function applySumToggle(save) {
+    document.body.classList.toggle('sum-hidden', !sumOpen);
+    sumToggleBtn.textContent = sumOpen ? '关闭总结' : '展开总结';
+    sumToggleBtn.setAttribute('aria-pressed', String(sumOpen));
+    if (save) persistNow();
+  }
+  applySumToggle(false);
+  sumToggleBtn.addEventListener('click', function () {
+    sumOpen = !sumOpen;
+    applySumToggle(true);
+  });
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function noteUrl(item) {
+    return 'https://www.xiaohongshu.com/explore/' + item.id +
+      '?xsec_token=' + encodeURIComponent(item.token) + '&xsec_source=pc_user';
+  }
+  function shortUrl(item) {
+    return 'www.xiaohongshu.com/explore/' + item.id;
+  }
+  /* 手机端：直接唤起小红书 App 的笔记页（App 注册了 xhsdiscover://item/<noteId>）。
+     App 没装 / 没唤起成功时，1.2 秒后回退到页内 iframe 播放。 */
+  var isMobile = /Android|iPhone|iPad|iPod|HarmonyOS|Mobile/i.test(navigator.userAgent);
+  function appUrl(item) {
+    return 'xhsdiscover://item/' + item.id +
+      '?xsec_token=' + encodeURIComponent(item.token) + '&xsec_source=pc_user';
+  }
+  var appJumpTimer = null;
+  function openInApp(i) {
+    if (!isMobile) return;
+    var it = DATA[i];
+    var left = false;
+    function onVis() { if (document.hidden) { left = true; cleanup(); } }
+    function cleanup() {
+      clearTimeout(appJumpTimer);
+      document.removeEventListener('visibilitychange', onVis);
+    }
+    document.addEventListener('visibilitychange', onVis);
+    appJumpTimer = setTimeout(function () {
+      cleanup();
+      if (left) return;
+      /* 浏览器不让唤起 App（如小米浏览器会拦自定义 scheme）：改开小红书官方笔记页，
+         页面上的「打开 APP 查看」按钮能直接把已装的小红书 App 拉起来 */
+      window.location.href = noteUrl(it);
+    }, 1200);
+    window.location.href = appUrl(it);
+  }
+
+    /* ---------- 章节筛选 ---------- */
+  function chapterCounts() {
+    var map = {}, order = [];
+    DATA.forEach(function (it) {
+      if (!map[it.ch]) { map[it.ch] = 0; order.push(it.ch); }
+      map[it.ch]++;
+    });
+    return { map: map, order: order.sort(function (a, b) { return a - b; }) };
+  }
+  function renderChips() {
+    var cc = chapterCounts();
+    var html = '';
+    html += '<button class="chip" type="button" data-ch="0" aria-pressed="' + (state.ch === 0) + '">全部<span class="n">' + DATA.length + '</span></button>';
+    cc.order.forEach(function (ch) {
+      html += '<button class="chip" type="button" data-ch="' + ch + '" aria-pressed="' + (state.ch === ch) + '">第 ' + ch + ' 章<span class="n">' + cc.map[ch] + '</span></button>';
+    });
+    $('chips').innerHTML = html;
+  }
+  $('chips').addEventListener('click', function (e) {
+    var btn = e.target.closest('.chip');
+    if (!btn) return;
+    state.ch = Number(btn.getAttribute('data-ch')) || 0;
+    renderChips();
+    renderList();
+    window.scrollTo({ top: 0 });
+    restoreY = 0;
+    persistNow();
+  });
+
+  /* ---------- 搜索 ---------- */
+  var qInput = $('q');
+  state.q = (saved.q || '').toLowerCase();
+  if (saved.qRaw) {
+    qInput.value = saved.qRaw;
+    $('searchBox').classList.add('has-q');
+  }
+  qInput.addEventListener('input', function () {
+    state.q = qInput.value.trim().toLowerCase();
+    $('searchBox').classList.toggle('has-q', qInput.value.length > 0);
+    renderList();
+    persistSoon();
+  });
+  $('clearQ').addEventListener('click', function () {
+    qInput.value = ''; state.q = '';
+    $('searchBox').classList.remove('has-q');
+    qInput.focus(); renderList();
+    persistNow();
+  });
+  $('resetFilters').addEventListener('click', function () {
+    qInput.value = ''; state.q = ''; state.ch = 0;
+    $('searchBox').classList.remove('has-q');
+    renderChips(); renderList();
+    restoreY = 0;
+    persistNow();
+  });
+
+  /* ---------- 列表 ---------- */
+  function applyFilter() {
+    var q = state.q;
+    var out = [];
+    for (var i = 0; i < DATA.length; i++) {
+      var it = DATA[i];
+      if (state.ch && it.ch !== state.ch) continue;
+      if (q) {
+        var hay = (it.code + ' ' + it.title).toLowerCase();
+        if (hay.indexOf(q) === -1) continue;
+      }
+      out.push(i);
+    }
+    state.filtered = out;
+    return out;
+  }
+  function renderList() {
+    var idxs = applyFilter();
+    if (!idxs.length) {
+      $('list').innerHTML = '';
+      $('empty').hidden = false;
+      return;
+    }
+    $('empty').hidden = true;
+    var parts = [];
+    var lastCh = 0;
+    for (var k = 0; k < idxs.length; k++) {
+      var i = idxs[k], it = DATA[i];
+      if (it.ch !== lastCh) {
+        lastCh = it.ch;
+        parts.push('<h2 class="ch-head" data-ch="' + it.ch + '">' +
+          '<span class="ch-no">第 ' + it.ch + ' 章</span>' +
+          '<span class="ch-name">' + esc(CH_NAMES[it.ch] || '') + '</span></h2>');
+      }
+      var sumHtml = '';
+      if (it.summary && it.summary.length) {
+        sumHtml = '<ol class="sum">';
+        for (var s = 0; s < it.summary.length; s++) sumHtml += '<li>' + esc(it.summary[s]) + '</li>';
+        sumHtml += '</ol>';
+      }
+      parts.push(
+        '<a class="card" href="#v=' + i + '" data-idx="' + i + '">' +
+          '<span class="head">' +
+            '<span class="code' + (it.code ? '' : ' plain') + '">' + esc(it.code || ('第' + it.ch + '章')) + '</span>' +
+            '<span class="main-col"><span class="t">' + esc(it.title) + '</span></span>' +
+            '<span class="play-ic" aria-hidden="true"><svg viewBox="0 0 10 10" fill="currentColor"><path d="M1 0.5v9l8-4.5z"></path></svg></span>' +
+          '</span>' +
+          sumHtml +
+        '</a>'
+      );
+    }
+    $('list').innerHTML = parts.join('');
+  }
+  $('list').addEventListener('click', function (e) {
+    var card = e.target.closest('.card');
+    if (!card) return;
+    e.preventDefault();
+    var i = Number(card.getAttribute('data-idx'));
+    if (isNaN(i)) return;
+    if (isMobile) { persistNow(); openInApp(i); return; }
+    history.pushState({ v: i }, '', '#v=' + i);
+    showPlayer(i);
+  });
+
+  /* ---------- 播放器 ---------- */
+  var playerEl = $('player'), frameEl = $('pFrame');
+  var savedScroll = 0;
+  function showPlayer(i) {
+    if (i < 0 || i >= DATA.length) { hidePlayer(); return; }
+    var it = DATA[i];
+    var wasOpen = playerEl.classList.contains('open');
+    if (!wasOpen) savedScroll = window.scrollY;
+    playerIdx = i;
+    $('pTitle').textContent = it.title;
+    $('pOpen').href = isMobile ? appUrl(it) : noteUrl(it);
+    $('pOpen').target = isMobile ? '' : '_blank';
+    $('pPos').textContent = (i + 1) + ' / ' + DATA.length;
+    $('pPrev').disabled = i <= 0;
+    $('pNext').disabled = i >= DATA.length - 1;
+    if (!wasOpen || frameEl.getAttribute('data-idx') !== String(i)) {
+      frameEl.setAttribute('data-idx', String(i));
+      frameEl.src = noteUrl(it);
+    }
+    playerEl.classList.add('open');
+    playerEl.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('player-open');
+    if (!wasOpen) window.scrollTo(0, 0);
+  }
+  function hidePlayer() {
+    var wasOpen = playerEl.classList.contains('open');
+    playerEl.classList.remove('open');
+    playerEl.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('player-open');
+    frameEl.removeAttribute('data-idx');
+    frameEl.src = 'about:blank';
+    playerIdx = -1;
+    if (wasOpen) window.scrollTo(0, savedScroll);
+  }
+  function goRelative(delta) {
+    if (playerIdx < 0) return;
+    var j = playerIdx + delta;
+    if (j < 0 || j >= DATA.length) return;
+    history.replaceState({ v: j }, '', '#v=' + j);
+    showPlayer(j);
+  }
+  $('pPrev').addEventListener('click', function () { goRelative(-1); });
+  $('pNext').addEventListener('click', function () { goRelative(1); });
+  $('pBack').addEventListener('click', function () {
+    if (history.state && typeof history.state.v === 'number') {
+      history.back();
+    } else {
+      history.replaceState(null, '', location.pathname + location.search);
+      hidePlayer();
+    }
+  });
+
+  function idxFromHash() {
+    var m = /^#v=(\d+)$/.exec(location.hash || '');
+    return m ? Number(m[1]) : -1;
+  }
+  window.addEventListener('popstate', function () {
+    var i = idxFromHash();
+    if (i >= 0 && i < DATA.length) showPlayer(i); else hidePlayer();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (!playerEl.classList.contains('open')) return;
+    if (e.key === 'Escape') $('pBack').click();
+    if (e.key === 'ArrowLeft') goRelative(-1);
+    if (e.key === 'ArrowRight') goRelative(1);
+  });
+
+  /* ---------- 启动 ---------- */
+  renderChips();
+  renderList();
+  var initial = idxFromHash();
+  if (initial >= 0 && initial < DATA.length) showPlayer(initial);
+  function restoreScroll() {
+    if (restoreY > 0) window.scrollTo(0, restoreY);
+  }
+  restoreScroll();
+  requestAnimationFrame(function () {
+    restoreScroll();
+    persistReady = true;
+  });
+  window.addEventListener('load', restoreScroll);
+
+  /* ---------- Service Worker（离线可用，仅 HTTPS / localhost 生效） ---------- */
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    });
+  }
+
+})();
+</script>
+</body>
+</html>
