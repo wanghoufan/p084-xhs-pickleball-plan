@@ -4,7 +4,7 @@
 |---|---|---|---|
 | 2026-12-28 | 小红书主页虚拟滚动（容器约 31096px，一次挂载约 13–18 张卡片），分段缓慢滚动 + noteId 去重 + 序号校验可零点击收全 235 条 | 整理小红书账号全部视频链接 | `匹克球笔记-教程视频链接汇总.md`、`xhs_notes.json`、Skill `xiaohongshu-link-collect-local-zh` |
 | 2026-12-28 | 小红书笔记页可 iframe 嵌入（先弹 `.login-modal`，点 × 后播放）；`creator.xiaohongshu.com/embed/<id>` 无效；iframe 限宽 480px 居中呈手机版；手机端 iframe 只出「仅 App 内查看」，故手机不走 iframe | 站外页内播小红书视频 | `evidence/QA-2026-12-28.md`、`pwa/index.html` |
-| 2026-12-28 | 手机直跳小红书 App：先试 `xhsdiscover://item/<id>`，1.2s 未离开则同标签 `location.href` 开笔记链接交小红书 DetailFeedActivity；`window.open` 弹确认框不用 | 手机点卡片直进已装小红书 | `pwa/index.html` `openInApp()`；`evidence/preview-点卡片直跳小红书App-1-1热身流程.png` |
+| 2026-12-28（2026-12-29 修订） | 手机直跳小红书 App：用 `xhsdiscover://video_feed/<id>`（视频笔记官方入口；`item/<id>` 默认图文只显示封面），1.2s 未离开则同标签 `location.href` 开笔记链接交小红书 DetailFeedActivity；`window.open` 弹确认框不用 | 手机点卡片直进已装小红书视频笔记 | `pwa/index.html` `openInApp()`；`evidence/QA-OPPO-跳转播放修复-2026-12-29.md`；`evidence/preview-点卡片直跳小红书App-1-1热身流程.png` |
 | 2026-12-28 | 真机预览：adb 必须 `-n com.android.browser/.BrowserActivity` 指定小米浏览器（红线：禁 Chrome）；`python3 -m http.server 8140 --bind 0.0.0.0 --directory pwa` → 手机 `http://192.168.31.61:8140/index.html` | 红米 Note 12T Pro（`UKCESWB67PUO7LPB`） | `pwa/index.html` |
 | 2026-12-28 | 卡片放多行正文：卡片改 block（`.head` 一行 + 通栏 `ol.sum` 贴卡片左缘 17px）；塞在 `main-col` 里会被编号列挤窄浪费左侧 | 移动端卡片放总结正文 | `pwa/index.html` `.head`/`.sum`；`evidence/preview-总结全宽17px-默认展开-开关.png` |
 | 2026-12-28 | 状态持久化：`localStorage['p084-ui-state']` 存搜索词/章节/开关/滚动 y；`history.scrollRestoration='manual'`，启动恢复，`pagehide`/`visibilitychange`/跳 App 前保存，播放器打开时不存 0 | 刷新或从 App 返回要回原位 | `pwa/index.html` 持久化段；`evidence/preview-刷新前滚动到4-2.png`、`preview-刷新后仍在4-2.png` |
@@ -33,6 +33,7 @@
 | 2026-12-28 | 安卓版首次真机启动 | 手机横置时 App 跟系统横屏，列表被拉成平板式宽排版 | Activity 未声明方向，跟随设备旋转 | Manifest 给 `MainActivity` 设 `screenOrientation="portrait"`（视频全屏另做）；真机按 1080×2400 竖屏验收 |
 | 2026-12-28 | 安卓版杀进程恢复章节筛选 | 列表内容恢复到第 4 章，但章节 chip 行回到最左，看不到选中项 | 列表滚动恢复了，chip 的 `Row+horizontalScroll` 状态没恢复 | 章节 chip 改 `LazyRow` + `LaunchedEffect(ch)` 自动滚到选中项 |
 | 2026-12-28 | 校验安卓 APK 离线能力 | `aapt2 dump permissions` 出现 `ACCESS_NETWORK_STATE`/`WAKE_LOCK`，疑似联网 | Media3 传递依赖自动合并权限，但清单未声明 `INTERNET` | 离线结论以「无 `INTERNET` 权限 + 无 Intent/WebView 外跳」为准，不要求权限列表为空 |
+| 2026-12-29 | 手机网页点卡片跳小红书 App | OPPO 小红书 9.59.3 只显示 1 张封面图、无播放控件（读屏「图片,第1张,共1张」） | `xhsdiscover://item/<id>` 官方默认 `type=normal`（图文），新版本按图文笔记打开而不是视频笔记；此前仅小米浏览器经 https 回退落地 `DetailFeedActivity`，掩盖了深链本身的默认类型 | 视频笔记用官方入口 `xhsdiscover://video_feed/<id>`（或带 `type=video`），换机型/浏览器必须真机确认实际播放进度（`已播放到X分Y秒`）而不只看落地页；建议进用户级 |
 
 ## 小红书红线与操作边界
 
