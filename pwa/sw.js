@@ -1,6 +1,6 @@
 /* 匹克球笔记教程 PWA · Service Worker
    仅缓存同源静态资源（页面外壳 / 数据 / 图标），不拦截小红书等跨站请求。 */
-const CACHE = 'p084-pickleball-v15';
+const CACHE = 'p084-pickleball-v16';
 const PRECACHE = [
   './',
   './index.html',

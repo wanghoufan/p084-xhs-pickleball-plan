@@ -419,11 +419,12 @@
   function shortUrl(item) {
     return 'www.xiaohongshu.com/explore/' + item.id;
   }
-  /* 手机端：直接唤起小红书 App 的笔记页（App 注册了 xhsdiscover://item/<noteId>）。
-     App 没装 / 没唤起成功时，1.2 秒后回退到页内 iframe 播放。 */
+  /* 手机端：直接唤起小红书 App 的视频笔记页（官方 Deeplink：video_feed/<noteId>）。
+     注意不能用 xhsdiscover://item/<id>：该入口默认 type=normal（图文），OPPO 等新版本会按图片打开只显示封面不播放。
+     App 没装 / 没唤起成功时，1.2 秒后回退到小红书官方笔记页。 */
   var isMobile = /Android|iPhone|iPad|iPod|HarmonyOS|Mobile/i.test(navigator.userAgent);
   function appUrl(item) {
-    return 'xhsdiscover://item/' + item.id +
+    return 'xhsdiscover://video_feed/' + item.id +
       '?xsec_token=' + encodeURIComponent(item.token) + '&xsec_source=pc_user';
   }
   var appJumpTimer = null;
