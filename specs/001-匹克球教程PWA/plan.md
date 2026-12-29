@@ -73,3 +73,10 @@ pwa/
 - 直达链接：启动/加载解析 `#c=<编号>`（兼容 `#1-5`），清空搜索词与章节筛选、渲染后 `scrollIntoView({block:'center'})` 并加 `.target` 高亮 3.2s。
 - 缓存：`pwa/sw.js` CACHE 递增至 `p084-pickleball-v13`。
 - 证据：`evidence/design-分享按钮与分享面板方案-2026-12-28.png`（设计稿）、`evidence/preview-卡片分享按钮-手机.png`、`evidence/preview-点分享直接复制并提示-手机.png`、`evidence/QA-T008-2026-12-28.md`。
+
+## 增量修复（2026-12-29：OPPO 点播放跳小红书不播放）
+
+- 现象：OPPO PLG110 自带浏览器点 3-1 卡片，跳出小红书 `NoteDetailActivity` 只显示一张封面图，无播放控件（读屏「图片,第1张,共1张」）。
+- 根因：`appUrl` 原用 `xhsdiscover://item/<id>?...`，官方 Deeplink 文档说明 `item` 默认 `type=normal`（图文）；视频笔记官方入口为 `xhsdiscover://video_feed/<note_id>`（v5.0）。
+- 方案：`pwa/index.html` 改 `appUrl(item)` 为 `xhsdiscover://video_feed/<id>?xsec_token=…&xsec_source=pc_user`；`pwa/sw.js` 缓存 `p084-pickleball-v15` → `p084-pickleball-v16`；版本 0.2.0 → 0.2.1 补丁；1.2 秒回退逻辑不变。
+- 证据：`evidence/QA-OPPO-跳转播放修复-2026-12-29.md`、`oppo-修复前-只显示封面.png`、`oppo-修复后-点卡片跳转视频播放页.png`、`oppo-video_feed直达-字幕播放.png`。commit `c7c4e40`，Pages workflow `52431443585` success；OPPO 线上页点 3-1 卡片进入 `DetailFeedActivity`，6 秒后读屏「已播放到0分6秒，共3分48秒」。

@@ -1,12 +1,13 @@
 # 架构与构建事实｜匹克球教程
 
-> 事实类真源汇总，HANDOFF 只留指针。更新：2026-12-28。
+> 事实类真源汇总，HANDOFF 只留指针。更新：2026-12-29。
 
-## 网页版 PWA（v0.2.0，正式上线）
+## 网页版 PWA（v0.2.1，正式上线）
 
 - 入口：`pwa/index.html`（单页原生 HTML/CSS/JS，无构建步骤）；数据 `pwa/data.js`（235 条、154 条总结）；章节名 `CH_NAMES`（1–11）。
 - 线上：GitHub Pages `https://wanghoufan.github.io/p084-xhs-pickleball-plan/`（仓库公开，`.github/workflows/pages.yml` 监听 `pwa/**` 自动部署）。
-- 离线：`pwa/sw.js` 缓存名 `p084-pickleball-v15`；改前端需同步升缓存名。
+- 手机跳转：`openInApp(i)` 使用 `xhsdiscover://video_feed/<id>?xsec_token=…&xsec_source=pc_user`（小红书官方视频笔记入口；`item` 默认图文会只显示封面）；1.2 秒未离开回退 `https://www.xiaohongshu.com/explore/<id>`。
+- 离线：`pwa/sw.js` 缓存名 `p084-pickleball-v16`；改前端需同步升缓存名。
 - 重建数据：`python3 pwa/tools/build_data.py`；选段工具：`python3 pwa/tools/clip_tool.py --videos "<原视频目录>"`（端口 8150）。
 - 本地预览：`python3 -m http.server 8140 --bind 0.0.0.0 --directory pwa`；手机只用小米自带浏览器（`com.android.browser`）。
 

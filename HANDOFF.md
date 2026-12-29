@@ -8,7 +8,7 @@
 - 阶段复盘：`阶段复盘-2026-12-28-安卓版轮.md`（SDD 对齐、磁盘清理回执、五类产出）。
 
 ## §1 当前进展
-- 网页版 PWA v0.2.0 已上线 GitHub Pages，分享/复制/直达链接验收通过；T003 余「添加到桌面」、T007 待真实视频。
+- 网页版 PWA v0.2.1 已上线 GitHub Pages：手机跳小红书改用 `xhsdiscover://video_feed/<id>`（OPPO 浏览器实测 3-1 进入 `DetailFeedActivity` 并播放到 0:06/3:48）；分享/复制/直达链接验收通过；T003 余「添加到桌面」、T007 待真实视频。
 - 安卓版 v0.1.0（本地开发候选）开发/构建/真机验收完成，T001～T006 DONE/PASS；APK SHA-256 `64596166ddc6f29e617624fc11a7c018475fe3951dbaa0e9367c6233e6f843a7`。
 - 手机红米 Note 11 5G（`WGBMXWDIAIFMPFCQ`）已安装安卓版，当前停在干净首页；输入法保持微信输入法双拼未动。
 - 阶段复盘已完成：`check-sdd` PASS（14 Task：DONE 12 / IMPLEMENTED 2），空态证据已补测（`evidence/12-空态-无匹配结果.png`），待确认见 §3。
@@ -33,6 +33,7 @@
 - 2026-12-28：网页版 PWA 完成总结全量、分享复制修复、Pages 上线、微信群链接跳转实测。
 - 2026-12-28：安卓版 v0.1.0 完成 Compose 工程、数据同步、真机验收（T001～T006 DONE/PASS）。
 - 2026-12-28：阶段复盘（预交接 docs/、SDD 对齐补空态证据、磁盘清理 dry-run、复盘报告落盘）并 jcp 提交推送 `main`（HTTPS 代理不可用，经 GitHub Git Data API 推送，远端与本地一致）。
+- 2026-12-29：修复 OPPO 点卡片跳小红书只显示封面不播放（`item`→`video_feed`，SW v16，0.2.1，commit c7c4e40 已部署）；OPPO 实测播放到 0:06/3:48，证据 `specs/001-匹克球教程PWA/evidence/QA-OPPO-跳转播放修复-2026-12-29.md`。
 
 ## §6 接续提示词
 先读 HANDOFF.md §0–§6，按 §2 继续。

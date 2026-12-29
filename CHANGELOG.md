@@ -1,5 +1,12 @@
 # 更新记录｜匹克球笔记（网页版 PWA + 安卓版）
 
+## 0.2.1（网页版补丁发布 · 2026-12-29）
+
+- 发布渠道：GitHub Pages `https://wanghoufan.github.io/p084-xhs-pickleball-plan/`
+- 构建/部署标识：commit `c7c4e40`；`pwa/sw.js` 缓存 `p084-pickleball-v16`；Pages workflow run `52431443585` success
+- 修复：手机浏览器点卡片/播放键跳小红书 App 改用官方视频入口 `xhsdiscover://video_feed/<id>`（原 `xhsdiscover://item/<id>` 默认按图文打开，OPPO 小红书 9.59.3 只显示一张封面不播放）；OPPO 浏览器实测进入 `DetailFeedActivity` 并播放到 0:06 / 3:48。
+- SDD 证据指针：`specs/001-匹克球教程PWA/evidence/QA-OPPO-跳转播放修复-2026-12-29.md`
+
 ## 安卓版 0.1.0（本地开发候选 · 未发布 · 2026-12-28 构建）
 
 - 状态：本地开发包，未上架应用商店、未纳入用户可见更新记录（无设置/关于页，N/A）；不写入「已发布」列表。
