@@ -3,7 +3,7 @@
 ## 0.3.1（网页版补丁发布 · 2026-12-30）
 
 - 发布渠道：GitHub Pages `https://wanghoufan.github.io/p084-xhs-pickleball-plan/`
-- 构建/部署标识：`pwa/sw.js` 缓存 `p084-pickleball-v19`
+- 构建/部署标识：commit `e04b687`；`pwa/sw.js` 缓存 `p084-pickleball-v19`；Pages workflow run `52687249931` success
 - 修复：分享文案里的「点开直达这条」链接改为固定公网正式地址 `https://wanghoufan.github.io/p084-xhs-pickleball-plan/#c=<编号>`；此前在本地预览页复制会带出 `http://127.0.0.1:8140/index.html#c=2-1`，别人打不开。
 - 实测：本地预览复制分享文案得到公网链接；公网链接在桌面浏览器与红米 Note 12T Pro 小米浏览器打开后自动滚动并高亮 2-1。
 - SDD 证据指针：`specs/001-匹克球教程PWA/evidence/QA-分享链接公网修复-2026-12-30.md`
@@ -19,6 +19,14 @@
   - 选段工具支持同一条视频多段起止点拼接导出（Docker 常驻版本 `20261230-4`）。
 - 安卓版同步（本地候选 0.2.0，未上架）：5 条精华片段打包进 APK `assets/clips/`，列表卡片内直接显示封面与播放键，点视频即可在列表内预览，无需进入详情；详情页仍保留本机完整视频/外挂字幕预留位（优先播放 `files/media/<编号>.mp4`）。
 - SDD 证据指针：`specs/001-匹克球教程PWA/evidence/QA-clip-tool-Docker-2026-12-30.md`、`specs/002-匹克球教程安卓版/evidence/`。
+
+## 安卓版 0.2.0（本地开发候选 · 未发布 · 2026-12-30 构建）
+
+- 状态：本地开发包，未上架应用商店、未纳入用户可见更新记录（无设置/关于页，N/A）；不写入「已发布」列表。
+- 构建标识：`android/app/build/outputs/apk/debug/app-debug.apk`（40,260,385 bytes，SHA-256 `3b0891acb11a27bf221307adb8e805b4d8185593a5b7835d1c6e2e990ab5d8a5`）；versionName `0.2.0` / versionCode `2`。
+- 内容：5 条精华片段（2-1～2-5）打包进 `assets/clips/`，列表卡片内嵌封面+播放键，点视频在列表内预览（不自动播放、不进入详情）；全局关闭总结时视频与总结一起隐藏；详情页优先本机 `files/media/<编号>.mp4` + 外挂字幕，否则回退内置片段；无 `INTERNET` 权限、无小红书跳转。
+- 真机：已安装红米 Note 12T Pro 与 OPPO PLG110 实测。
+- SDD 证据指针：`specs/002-匹克球教程安卓版/evidence/QA-安卓版-内置片段-2026-12-30.md`、`QA-安卓版-OPPO安装-2026-12-30.md`
 
 ## 0.2.1（网页版补丁发布 · 2026-12-29）
 

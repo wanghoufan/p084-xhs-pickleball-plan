@@ -80,3 +80,12 @@ pwa/
 - 根因：`appUrl` 原用 `xhsdiscover://item/<id>?...`，官方 Deeplink 文档说明 `item` 默认 `type=normal`（图文）；视频笔记官方入口为 `xhsdiscover://video_feed/<note_id>`（v5.0）。
 - 方案：`pwa/index.html` 改 `appUrl(item)` 为 `xhsdiscover://video_feed/<id>?xsec_token=…&xsec_source=pc_user`；`pwa/sw.js` 缓存 `p084-pickleball-v15` → `p084-pickleball-v16`；版本 0.2.0 → 0.2.1 补丁；1.2 秒回退逻辑不变。
 - 证据：`evidence/QA-OPPO-跳转播放修复-2026-12-29.md`、`oppo-修复前-只显示封面.png`、`oppo-修复后-点卡片跳转视频播放页.png`、`oppo-video_feed直达-字幕播放.png`。commit `c7c4e40`，Pages workflow `52431443585` success；OPPO 线上页点 3-1 卡片进入 `DetailFeedActivity`，6 秒后读屏「已播放到0分6秒，共3分48秒」。
+
+## 增量方案（2026-12-30：5 条片段上线 / 交互对齐 / 9:16 分享 / 公网链接）
+
+- 依据：`intent.md`「追加批准与变更（2026-12-30）」；分流 A 直接承接，轻量增量整改。
+- 片段：Docker 选段工具导出 `2-1..2-5`（2-5 为两段起止点拼接，25.3s），复制到 `pwa/clips/` 并生成 `pwa/clips.js`（`window.XHS_CLIPS`，`index.html` 引入 `clips.js?v=18`）；`sw.js` 缓存升至 `p084-pickleball-v19`。
+- 卡片交互：`<video>` 默认有声、不自动播放，中央播放键点击后播放；全局「关闭总结」同时隐藏 `.clip` 与 `.sum`；点标题单条展开/收起该条视频与总结；卡片仅右侧播放按钮调用 `openCard` 跳小红书，其余区域 `stopPropagation` 或只做展开/播放。
+- 分享：有封面片段时打开 `sharesheet` 9:16 面板（1080×1920），Canvas 绘制封面 + 编号 + 标题 + 完整总结（大字号），打开面板时对 `.clip` 做隐藏避免小米浏览器原生视频层遮挡；复制文案走 `shareCopyText`；`deepLink()` 使用固定常量 `SHARE_PUBLIC_BASE = 'https://wanghoufan.github.io/p084-xhs-pickleball-plan/'`，不取 `location.origin`，修复本地预览复制出 `127.0.0.1:8140`。
+- 选段工具 Docker 化：`pwa/tools/clip_tool.py` 支持 `CLIPS_JSON`/`CLIPS_DIR`/`CLIP_TOOL_*` 环境变量与 `/api/health`，增加多段 `segments` 保存/试听/导出（ffmpeg concat）；按中央 Docker 规范常驻 `127.0.0.1:8150`（Compose 项目 `p084-xhs-pickleball-plan`，镜像 `20261230-4`），空格键播放/暂停改为捕获阶段 `e.code === 'Space'`。
+- 版本与部署：网页版 `0.3.0`（commit `71cc292`，Pages run `52685597668` success）→ `0.3.1`（commit `e04b687`，Pages run `52687249931` success，线上 SW v19、`SHARE_PUBLIC_BASE` 已 curl 验证）；证据 `evidence/QA-clip-tool-Docker-2026-12-30.md`、`evidence/QA-分享链接公网修复-2026-12-30.md`、`evidence/QA-OPPO浏览器打开与安装入口-2026-12-30.md`。

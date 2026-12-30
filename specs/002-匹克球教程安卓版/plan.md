@@ -40,3 +40,12 @@ android/
 ## 产品版本与发布
 - 安卓版版本 `0.1.0`（本地开发包，未上应用商店）；内部 SDD：T001～T006。
 - 不做 commit/push；网页版线上不受影响。
+
+## 增量方案（2026-12-30：内置 5 条精华片段 + 列表内嵌预览 + OPPO 安装）
+
+- 依据：`intent.md`「追加批准与变更（2026-12-30）」；分流 A 直接承接，轻量增量整改。
+- 资源：将 2-1～2-5 的 mp4 与同名 jpg 封面复制到 `android/app/src/main/assets/clips/`（约 9.6MB，`noCompress` Stored）；`VideoStore.bundledClipUri()` 返回 `asset:///clips/<编号>.mp4`，本机 `files/media/<编号>.mp4` 仍优先。
+- 列表：`PickleListScreen.kt` 新增 `InlineClip`，用 Media3 ExoPlayer 直接在卡片内显示封面 + 中央播放键，点击播放/暂停、不自动播放、不进入详情；`sumOpen=false` 时 `InlineClip` 与总结一起不渲染；标题 → 片段 → 总结。
+- 详情：`DetailScreen.kt` 在无本机完整视频时回退内置片段，仍保留 `files/media/<编号>.mp4` + 外挂字幕预留；无本机也无内置时保留「视频待接入」。
+- 版本：`versionCode 2` / `versionName 0.2.0`；APK `android/app/build/outputs/apk/debug/app-debug.apk`（40,260,385 bytes，SHA-256 `3b0891acb11a27bf221307adb8e805b4d8185593a5b7835d1c6e2e990ab5d8a5`），无 `INTERNET` 权限。
+- 真机：红米 Note 12T Pro（列表内嵌 2-5、详情 2-4/2-5 播放；截图与 QA `evidence/QA-安卓版-内置片段-2026-12-30.md`）；OPPO PLG110（`adb install -r` 成功、versionName 0.2.0/versionCode 2、启动列表正常；`evidence/QA-安卓版-OPPO安装-2026-12-30.md`）；OPPO 自带浏览器打开线上 PWA v0.3.1 通过（同设备截图在 001 evidence）。

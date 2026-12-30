@@ -17,7 +17,7 @@
 ## 2. 运行契约
 
 - Compose 项目：`p084-xhs-pickleball-plan`；服务：`clip-tool`；容器：`p084-xhs-pickleball-plan-clip-tool`。
-- 镜像：`p084-xhs-pickleball-plan-clip-tool:<IMAGE_TAG>`（当前 `20261230-2`，含空格键修复；回滚镜像 `20261230-prev`）。
+- 镜像：`p084-xhs-pickleball-plan-clip-tool:<IMAGE_TAG>`（当前 `20261230-4`，含多段起止点拼接；回滚镜像 `20261230-3`）。
 - 端口：宿主机 `127.0.0.1:8150` → 容器 `8150`；容器内脚本监听 `0.0.0.0:8150`，宿主只绑回环。**无登录鉴权，不对外网/局域网公开。**
 - 重启策略：`restart: unless-stopped`；Docker Compose 托管生命周期，不建 launchd/守护脚本。
 - 只读根文件系统 `read_only: true` + `tmpfs /tmp:256m`；容器内以宿主 UID `501:GID 20` 运行；`cap_drop: ALL`、`no-new-privileges`。
@@ -46,7 +46,7 @@
 | `APP_DATA_DIR` | `/Users/zzymima0000/DockerData/p084-xhs-pickleball-plan/data` |
 | `APP_BACKUP_DIR` | `/Users/zzymima0000/DockerBackups/p084-xhs-pickleball-plan` |
 | `VIDEOS_DIR` | `/Volumes/西数硬盘 ziyuan/0 资源/匹克球教程` |
-| `IMAGE_TAG` | 当前 `p084-xhs-pickleball-plan-clip-tool:20261230-2`（回滚 `20261230-prev`） |
+| `IMAGE_TAG` | 当前 `p084-xhs-pickleball-plan-clip-tool:20261230-4`（回滚 `20261230-3`） |
 | `HOST_UID` / `HOST_GID` | `501` / `20`（容器进程以宿主用户运行，写 DockerData 权限一致） |
 
 ## 5. 部署、升级、回滚
