@@ -3,7 +3,7 @@
 ## 0.3.0（网页版功能发布 · 2026-12-30）
 
 - 发布渠道：GitHub Pages `https://wanghoufan.github.io/p084-xhs-pickleball-plan/`
-- 构建/部署标识：`pwa/sw.js` 缓存 `p084-pickleball-v18`；`clips.js?v=18`
+- 构建/部署标识：commit `71cc292`；`pwa/sw.js` 缓存 `p084-pickleball-v18`；`clips.js?v=18`；Pages workflow run `52685597668` success
 - 新增：
   - 5 条精华片段接入网页卡片（2-1 至 2-5；2-5 为两段起止点拼接），默认有声、必须主动点中央播放键才播放；全局「关闭总结」时视频与总结一起隐藏；点标题可单条展开/收起。
   - 仅右侧播放按钮跳转小红书（`xhsdiscover://video_feed/<id>`），点标题、总结、空白处或片段区域不再误跳。
