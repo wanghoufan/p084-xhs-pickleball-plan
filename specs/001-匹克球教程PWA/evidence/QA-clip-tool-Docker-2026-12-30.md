@@ -1,5 +1,7 @@
 # QA · 精华片段选段工具 Docker 化部署（2026-12-30）
 
+- Task / AC / 版本：T007 / AC-008 / 产品版本 0.3.0（网页版，2026-12-30 上线 commit `71cc292`）
+
 - 被测产物：`pwa/tools/clip_tool.py` + 新增 `Dockerfile` / `compose.yaml` / `.dockerignore` / `.env.example` / `docker/env.template`
 - 部署目标：Mac Mini Docker Desktop；项目 slug `p084-xhs-pickleball-plan`
 - 部署副本：`~/Developer/coding/docker/p084-xhs-pickleball-plan`
