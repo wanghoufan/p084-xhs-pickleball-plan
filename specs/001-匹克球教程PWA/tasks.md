@@ -1,6 +1,6 @@
 # 任务台账｜匹克球教程 PWA
 
-无云端认证（AUTH-P01～P07 N/A）；无个人数据接入（仅本机 `localStorage` UI 状态）。证据路径相对本功能目录。当前产品版本 `0.3.0`（2026-12-30：5 条精华片段内嵌卡片、9:16 完整总结分享卡、折叠与仅播放键跳转；2026-12-29 0.2.1：OPPO 跳转改用 `video_feed`；上线：https://wanghoufan.github.io/p084-xhs-pickleball-plan/）。
+无云端认证（AUTH-P01～P07 N/A）；无个人数据接入（仅本机 `localStorage` UI 状态）。证据路径相对本功能目录。当前产品版本 `0.3.1`（2026-12-30：5 条精华片段内嵌卡片、9:16 完整总结分享卡、折叠与仅播放键跳转；2026-12-29 0.2.1：OPPO 跳转改用 `video_feed`；上线：https://wanghoufan.github.io/p084-xhs-pickleball-plan/）。
 
 | Task | AC | 任务 | 状态 | 验收 | 版本 | 证据 | 下一步/原因 |
 |---|---|---|---|---|---|---|---|

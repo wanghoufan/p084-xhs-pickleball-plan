@@ -1,5 +1,13 @@
 # 更新记录｜匹克球笔记（网页版 PWA + 安卓版）
 
+## 0.3.1（网页版补丁发布 · 2026-12-30）
+
+- 发布渠道：GitHub Pages `https://wanghoufan.github.io/p084-xhs-pickleball-plan/`
+- 构建/部署标识：`pwa/sw.js` 缓存 `p084-pickleball-v19`
+- 修复：分享文案里的「点开直达这条」链接改为固定公网正式地址 `https://wanghoufan.github.io/p084-xhs-pickleball-plan/#c=<编号>`；此前在本地预览页复制会带出 `http://127.0.0.1:8140/index.html#c=2-1`，别人打不开。
+- 实测：本地预览复制分享文案得到公网链接；公网链接在桌面浏览器与红米 Note 12T Pro 小米浏览器打开后自动滚动并高亮 2-1。
+- SDD 证据指针：`specs/001-匹克球教程PWA/evidence/QA-分享链接公网修复-2026-12-30.md`
+
 ## 0.3.0（网页版功能发布 · 2026-12-30）
 
 - 发布渠道：GitHub Pages `https://wanghoufan.github.io/p084-xhs-pickleball-plan/`

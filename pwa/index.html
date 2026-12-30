@@ -783,9 +783,11 @@
     if (it.code && t.indexOf(it.code) === -1) return it.code + ' ' + t;
     return t;
   }
+  // 分享出去给别人的直达链接始终使用公网正式地址（即使在本地预览页复制分享文案，也不会带出 127.0.0.1/局域网地址）
+  var SHARE_PUBLIC_BASE = 'https://wanghoufan.github.io/p084-xhs-pickleball-plan/';
   function deepLink(it) {
-    if (it.code) return location.origin + location.pathname + '#c=' + encodeURIComponent(it.code);
-    return location.origin + location.pathname + '#v=' + DATA.indexOf(it);
+    if (it.code) return SHARE_PUBLIC_BASE + '#c=' + encodeURIComponent(it.code);
+    return SHARE_PUBLIC_BASE + '#v=' + DATA.indexOf(it);
   }
   function summaryText(it) {
     if (!it.summary || !it.summary.length) return '';

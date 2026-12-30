@@ -2,13 +2,13 @@
 
 > 事实类真源汇总，HANDOFF 只留指针。更新：2026-12-30。
 
-## 网页版 PWA（v0.3.0，正式上线）
+## 网页版 PWA（v0.3.1，正式上线）
 
 - 入口：`pwa/index.html`（单页原生 HTML/CSS/JS，无构建步骤）；数据 `pwa/data.js`（235 条、154 条总结）；章节名 `CH_NAMES`（1–11）。
 - 线上：GitHub Pages `https://wanghoufan.github.io/p084-xhs-pickleball-plan/`（仓库公开，`.github/workflows/pages.yml` 监听 `pwa/**` 自动部署）。
 - 手机跳转：`openInApp(i)` 使用 `xhsdiscover://video_feed/<id>?xsec_token=…&xsec_source=pc_user`（小红书官方视频笔记入口；`item` 默认图文会只显示封面）；1.2 秒未离开回退 `https://www.xiaohongshu.com/explore/<id>`。
-- 离线：`pwa/sw.js` 缓存名 `p084-pickleball-v18`；改前端需同步升缓存名。
-- 精华片段：`pwa/clips.js?v=18` 注册 2-1 至 2-5，5 对 mp4/jpg 在 `pwa/clips/`；卡片内嵌有声视频（点中央播放键才播放），全局折叠一起隐藏，标题单条开关，只有右侧播放按钮触发 `openCard` 跳小红书；分享为 9:16 完整总结卡片（封面+标题+完整总结）并复制文案。
+- 离线：`pwa/sw.js` 缓存名 `p084-pickleball-v19`；改前端需同步升缓存名。
+- 精华片段：`pwa/clips.js?v=18` 注册 2-1 至 2-5，5 对 mp4/jpg 在 `pwa/clips/`；卡片内嵌有声视频（点中央播放键才播放），全局折叠一起隐藏，标题单条开关，只有右侧播放按钮触发 `openCard` 跳小红书；分享为 9:16 完整总结卡片（封面+标题+完整总结）并复制文案；分享文案直达链接固定使用公网正式地址（本地预览复制也不会带出 127.0.0.1）。
 - 重建数据：`python3 pwa/tools/build_data.py`；选段工具本地运行：`python3 pwa/tools/clip_tool.py --videos "<原视频目录>"`（端口 8150）。
 - 本地预览：`python3 -m http.server 8140 --bind 0.0.0.0 --directory pwa`；手机只用小米自带浏览器（`com.android.browser`）。
 
