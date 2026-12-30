@@ -1,0 +1,52 @@
+# 匹克球精华片段选段工具 · Mac Mini 本地自托管 Docker 编排
+# 规范：~/.agents/rules/docker.md V1.1
+# project_slug = p084-xhs-pickleball-plan（与 docker / DockerData / DockerBackups 目录一致）
+# 用法（在部署副本目录）：
+#   docker compose --env-file .env.local up -d --build --force-recreate
+name: ${COMPOSE_PROJECT_NAME:-p084-xhs-pickleball-plan}
+
+services:
+  clip-tool:
+    image: ${IMAGE_TAG:-p084-xhs-pickleball-plan-clip-tool:local}
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ${COMPOSE_PROJECT_NAME:-p084-xhs-pickleball-plan}-clip-tool
+    restart: unless-stopped
+    # 工具无登录鉴权，只绑本机回环；容器内固定 8150。
+    ports:
+      - "127.0.0.1:${APP_PORT:-8150}:8150"
+    environment:
+      TZ: Asia/Shanghai
+      PROJECT_SLUG: ${PROJECT_SLUG:-p084-xhs-pickleball-plan}
+      PUBLIC_APP_URL: ${PUBLIC_APP_URL:-http://127.0.0.1:8150}
+      CLIPS_JSON: /data/clips.json
+      CLIPS_DIR: /data/clips
+    volumes:
+      # 业务数据：clips.json 与导出片段写入 DockerData；宿主机目录必须已预先存在。
+      - "${APP_DATA_DIR:?必须设置 APP_DATA_DIR 为已存在的 DockerData/p084-xhs-pickleball-plan/data}:/data"
+      # 原视频目录：只读挂载，容器无法改动原片。
+      - "${VIDEOS_DIR:?必须设置 VIDEOS_DIR 为已存在的原视频目录}:/videos:ro"
+    user: "${HOST_UID:-501}:${HOST_GID:-20}"
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test:
+        - CMD
+        - python3
+        - -c
+        - "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8150/api/health', timeout=3).status == 200 else 1)"
+      interval: 30s
+      timeout: 5s
+      start_period: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

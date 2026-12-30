@@ -151,7 +151,34 @@
     font-size: 17px; line-height: 1.62; color: #22332C; margin: 0 0 6px; word-break: break-word;
   }
   .sum li:last-child { margin-bottom: 0; }
-  .sum-hidden .sum { display: none; }
+  .clip {
+    position: relative;
+    margin: 10px 0 2px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #0C1210;
+  }
+  .clip-play {
+    position: absolute; left: 50%; top: 50%; z-index: 2;
+    transform: translate(-50%, -50%);
+    width: 58px; height: 58px; padding: 0; border: 0; border-radius: 50%;
+    background: rgba(14, 124, 90, .88); color: #fff;
+    font-family: inherit; font-size: 22px; line-height: 1;
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; box-shadow: 0 4px 16px rgba(0, 0, 0, .22);
+  }
+  .clip-play:active { transform: translate(-50%, -50%) scale(.96); }
+  .clip.playing .clip-play { display: none; }
+  .clip video {
+    display: block;
+    width: 100%;
+    max-height: 360px;
+    background: #0C1210;
+    object-fit: contain;
+    cursor: pointer;
+  }
+  .card.collapsed .sum,
+  .card.collapsed .clip { display: none; }
   .sum li::before {
     content: counter(s) "."; position: absolute; left: 0; top: 0;
     color: var(--accent); font-weight: 700; font-size: 16px; font-variant-numeric: tabular-nums;
@@ -163,10 +190,12 @@
   .u-text { flex: 1; min-width: 0; font-size: 11.5px; line-height: 1.4; color: #6C7F77; word-break: break-all; }
   .acts { display: flex; align-items: center; gap: 8px; flex: none; }
   .play-ic {
-    flex: none; align-self: center; width: 34px; height: 34px; border-radius: 50%;
-    background: var(--accent-weak); color: var(--accent);
+    flex: none; align-self: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%;
+    background: var(--accent-weak); color: var(--accent); cursor: pointer; font-family: inherit;
     display: inline-flex; align-items: center; justify-content: center;
   }
+  .play-ic:active { background: #D3EAE1; }
+  .play-ic:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .play-ic svg { width: 10px; height: 10px; margin-left: 2px; }
   .share-btn {
     flex: none; width: 34px; height: 34px; padding: 0; border-radius: 50%;
@@ -239,7 +268,7 @@
 
   /* ===== 分享复制提示 ===== */
   .share-toast {
-    position: fixed; left: 24px; right: 24px; top: calc(12px + env(safe-area-inset-top)); z-index: 70;
+    position: fixed; left: 24px; right: 24px; top: calc(12px + env(safe-area-inset-top)); z-index: 95;
     max-width: 420px; margin: 0 auto;
     background: #16211D; color: #fff; border-radius: 12px; padding: 11px 14px;
     font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px;
@@ -254,7 +283,7 @@
   .share-toast .ok svg { width: 12px; height: 12px; }
 
   /* ===== 手动复制兜底面板（仅 HTTP 或剪贴板权限被拒时显示） ===== */
-  .copy-sheet { position: fixed; inset: 0; z-index: 80; display: none; }
+  .copy-sheet { position: fixed; inset: 0; z-index: 90; display: none; }
   .copy-sheet.open { display: block; }
   .copy-sheet .mask { position: absolute; inset: 0; background: rgba(12,18,16,.45); }
   .copy-sheet .panel {
@@ -275,6 +304,47 @@
     width: 100%; height: 46px; margin-top: 12px; border-radius: 12px; border: 0;
     background: var(--accent); color: #fff; font-size: 15px; font-weight: 700; font-family: inherit;
   }
+
+  /* ===== 带封面的分享面板 ===== */
+  /* 分享面板打开时隐藏卡片内的视频，避免小米浏览器原生视频层盖在面板上 */
+  body.share-open .clip { display: none !important; }
+  .share-sheet { position: fixed; inset: 0; z-index: 85; display: none; }
+  .share-sheet.open { display: block; }
+  .share-sheet .mask { position: absolute; inset: 0; background: rgba(12,18,16,.45); }
+  .share-sheet .panel {
+    position: absolute; left: 0; right: 0; bottom: 0; max-width: 480px; margin: 0 auto;
+    max-height: 94vh; overflow-y: auto; box-sizing: border-box;
+    background: #fff; border-radius: 20px 20px 0 0;
+    padding: 8px 16px calc(16px + env(safe-area-inset-bottom));
+    box-shadow: 0 -8px 28px rgba(0,0,0,.18);
+  }
+  .share-sheet .grabber { width: 42px; height: 5px; border-radius: 999px; background: #D5DEDA; margin: 2px auto 10px; }
+  .share-sheet .sh-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .share-sheet .sh-head h3 { margin: 0; font-size: 17px; font-weight: 700; color: var(--text); }
+  .share-sheet .sh-close {
+    width: 32px; height: 32px; border-radius: 50%; border: 0; background: #EEF3F1; color: #4C5E57;
+    font-size: 20px; line-height: 1; cursor: pointer; font-family: inherit;
+  }
+  .share-card-wrap {
+    background: #EFF3F1; border: 1px solid var(--line); border-radius: 14px; padding: 8px;
+    display: flex; justify-content: center;
+  }
+  .share-card-wrap img {
+    display: block; width: auto; max-width: 100%; max-height: 50vh; border-radius: 10px;
+    background: #F3F6F5; box-shadow: 0 3px 12px rgba(18,40,33,.12);
+  }
+  .share-tip { margin: 10px 2px 12px; font-size: 13px; line-height: 1.55; color: var(--muted); }
+  .share-primary {
+    width: 100%; height: 48px; border: 0; border-radius: 13px; background: var(--accent);
+    color: #fff; font-size: 15.5px; font-weight: 700; cursor: pointer; font-family: inherit;
+  }
+  .share-primary:active { opacity: .85; }
+  .share-primary[disabled] { opacity: .55; }
+  .share-secondary {
+    width: 100%; height: 46px; margin-top: 9px; border-radius: 13px; border: 1px solid var(--line);
+    background: #fff; color: var(--text); font-size: 15px; font-weight: 600; cursor: pointer; font-family: inherit;
+  }
+  .share-secondary:active { background: #EDF6F2; }
 </style>
 </head>
 <body>
@@ -313,6 +383,24 @@
   <span id="shareToastText">已复制，去微信粘贴发送给同伴</span>
 </div>
 
+<!-- ===== 带封面的分享面板（有内嵌视频封面的条目） ===== -->
+<div class="share-sheet" id="shareSheet" role="dialog" aria-modal="true" aria-labelledby="shareSheetTitle" aria-hidden="true">
+  <div class="mask" id="shareSheetMask"></div>
+  <div class="panel">
+    <div class="grabber"></div>
+    <div class="sh-head">
+      <h3 id="shareSheetTitle">分享这条教程</h3>
+      <button class="sh-close" id="shareSheetClose" type="button" aria-label="关闭分享面板">×</button>
+    </div>
+    <div class="share-card-wrap">
+      <img id="shareCardImg" alt="分享卡片预览：视频封面 + 标题 + 完整总结">
+    </div>
+    <p class="share-tip" id="shareTip">分享图已带上视频封面，对方一眼认出是哪条动作。</p>
+    <button class="share-primary" id="sharePrimary" type="button">发送带封面的分享图</button>
+    <button class="share-secondary" id="shareCopyText" type="button">复制分享文案（含直达链接）</button>
+  </div>
+</div>
+
 <!-- ===== 手动复制兜底面板 ===== -->
 <div class="copy-sheet" id="copySheet" role="dialog" aria-modal="true" aria-labelledby="copySheetTitle" aria-hidden="true">
   <div class="mask" id="copySheetMask"></div>
@@ -345,10 +433,12 @@
 </section>
 
 <script src="./data.js"></script>
+<script src="./clips.js?v=18"></script>
 <script>
 (function () {
   'use strict';
   var DATA = Array.isArray(window.XHS_VIDEOS) ? window.XHS_VIDEOS : [];
+  var CLIPS = window.XHS_CLIPS && typeof window.XHS_CLIPS === 'object' ? window.XHS_CLIPS : {};
   var $ = function (id) { return document.getElementById(id); };
 
   var state = { q: '', ch: 0, filtered: [] };
@@ -395,8 +485,21 @@
   /* ---------- 总结 展开/关闭 开关（默认展开） ---------- */
   var sumOpen = saved.sumOpen !== false;
   var sumToggleBtn = $('sumToggle');
+  function pauseClipsIn(root) {
+    if (!root) return;
+    var vids = root.querySelectorAll('.clip-video');
+    for (var n = 0; n < vids.length; n++) {
+      if (!vids[n].paused) vids[n].pause();
+    }
+  }
+  function setCardCollapsed(card, collapsed) {
+    if (!card) return;
+    card.classList.toggle('collapsed', collapsed);
+    if (collapsed) pauseClipsIn(card);
+  }
   function applySumToggle(save) {
-    document.body.classList.toggle('sum-hidden', !sumOpen);
+    var cards = $('list') ? $('list').querySelectorAll('.card') : [];
+    for (var n = 0; n < cards.length; n++) setCardCollapsed(cards[n], !sumOpen);
     sumToggleBtn.textContent = sumOpen ? '关闭总结' : '展开总结';
     sumToggleBtn.setAttribute('aria-pressed', String(sumOpen));
     if (save) persistNow();
@@ -523,6 +626,7 @@
   function renderList() {
     var idxs = applyFilter();
     if (!idxs.length) {
+      if (clipObserver) clipObserver.disconnect();
       $('list').innerHTML = '';
       $('empty').hidden = false;
       return;
@@ -538,6 +642,16 @@
           '<span class="ch-no">第 ' + it.ch + ' 章</span>' +
           '<span class="ch-name">' + esc(CH_NAMES[it.ch] || '') + '</span></h2>');
       }
+      var clip = it.code && CLIPS[it.code] && CLIPS[it.code].mp4 ? CLIPS[it.code] : null;
+      var clipHtml = '';
+      if (clip) {
+        clipHtml = '<div class="clip">' +
+          '<video class="clip-video" data-src="' + esc(clip.mp4) + '"' +
+          (clip.poster ? ' poster="' + esc(clip.poster) + '"' : '') +
+          ' loop playsinline preload="none" aria-label="' + esc((it.code ? it.code + ' ' : '') + '精华片段') + '"></video>' +
+          '<button class="clip-play" type="button" aria-label="播放片段">▶</button>' +
+          '</div>';
+      }
       var sumHtml = '';
       if (it.summary && it.summary.length) {
         sumHtml = '<ol class="sum">';
@@ -545,7 +659,7 @@
         sumHtml += '</ol>';
       }
       parts.push(
-        '<div class="card" role="link" tabindex="0" data-idx="' + i + '" data-code="' + esc(it.code || '') + '" aria-label="' + esc((it.code ? it.code + ' ' : '') + it.title) + '">' +
+        '<div class="card' + (sumOpen ? '' : ' collapsed') + '" role="group" tabindex="0" data-idx="' + i + '" data-code="' + esc(it.code || '') + '" aria-label="' + esc((it.code ? it.code + ' ' : '') + it.title) + '">' +
           '<span class="head">' +
             '<span class="code' + (it.code ? '' : ' plain') + '">' + esc(it.code || ('第' + it.ch + '章')) + '</span>' +
             '<span class="main-col"><span class="t">' + esc(it.title) + '</span></span>' +
@@ -553,14 +667,51 @@
               '<button class="share-btn" type="button" data-idx="' + i + '" aria-label="分享 ' + esc(it.code || it.title) + '" title="分享这条">' +
                 '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"></circle><circle cx="6" cy="12" r="2.6"></circle><circle cx="18" cy="19" r="2.6"></circle><path d="M8.3 10.7l7.4-4.3M8.3 13.3l7.4 4.3"></path></svg>' +
               '</button>' +
-              '<span class="play-ic" aria-hidden="true"><svg viewBox="0 0 10 10" fill="currentColor"><path d="M1 0.5v9l8-4.5z"></path></svg></span>' +
+              '<button class="play-ic" type="button" data-idx="' + i + '" aria-label="打开 ' + esc(it.code || it.title) + '" title="打开这条"><svg viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><path d="M1 0.5v9l8-4.5z"></path></svg></button>' +
             '</span>' +
           '</span>' +
+          clipHtml +
           sumHtml +
         '</div>'
       );
     }
     $('list').innerHTML = parts.join('');
+    observeClips();
+  }
+  var clipObserver = null;
+  function observeClips() {
+    if (!('IntersectionObserver' in window)) return;
+    if (clipObserver) clipObserver.disconnect();
+    clipObserver = new IntersectionObserver(function (entries) {
+      for (var n = 0; n < entries.length; n++) {
+        var entry = entries[n];
+        if (!entry.isIntersecting && !entry.target.paused) entry.target.pause();
+      }
+    }, { threshold: 0.35 });
+    var vids = $('list').querySelectorAll('.clip-video');
+    for (var n = 0; n < vids.length; n++) clipObserver.observe(vids[n]);
+  }
+  $('list').addEventListener('play', function (e) {
+    var cv = e.target.closest && e.target.closest('.clip-video');
+    if (cv && cv.closest('.clip')) cv.closest('.clip').classList.add('playing');
+  }, true);
+  $('list').addEventListener('pause', function (e) {
+    var cv = e.target.closest && e.target.closest('.clip-video');
+    if (cv && cv.closest('.clip')) cv.closest('.clip').classList.remove('playing');
+  }, true);
+  $('list').addEventListener('ended', function (e) {
+    var cv = e.target.closest && e.target.closest('.clip-video');
+    if (cv && cv.closest('.clip')) cv.closest('.clip').classList.remove('playing');
+  }, true);
+  function playClipVideo(video) {
+    if (!video) return;
+    if (video.dataset.src && !video.getAttribute('src')) {
+      video.src = video.dataset.src;
+      video.load();
+    }
+    video.muted = false;
+    var pr = video.play();
+    if (pr && pr.catch) pr.catch(function () {});
   }
   $('list').addEventListener('click', function (e) {
     var shareBtn = e.target.closest('.share-btn');
@@ -570,17 +721,51 @@
       shareItem(Number(shareBtn.getAttribute('data-idx')));
       return;
     }
+    var openBtn = e.target.closest('.play-ic');
+    if (openBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      var openCardEl = openBtn.closest('.card');
+      if (openCardEl) openCard(openCardEl);
+      return;
+    }
+    var playBtn = e.target.closest('.clip-play');
+    if (playBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      var pbox = playBtn.closest('.clip');
+      var pvideo = pbox && pbox.querySelector('.clip-video');
+      playClipVideo(pvideo);
+      return;
+    }
+    var clipVideo = e.target.closest('.clip-video');
+    if (clipVideo) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (clipVideo.paused) {
+        playClipVideo(clipVideo);
+      } else {
+        clipVideo.pause();
+      }
+      return;
+    }
+    if (e.target.closest('.clip')) return;
     var card = e.target.closest('.card');
     if (!card) return;
-    e.preventDefault();
-    openCard(card);
+    if (e.target.closest('.head')) {
+      e.preventDefault();
+      e.stopPropagation();
+      setCardCollapsed(card, !card.classList.contains('collapsed'));
+      return;
+    }
+    /* 除右侧播放按钮外，点击卡片任何位置都不跳转小红书 */
   });
   $('list').addEventListener('keydown', function (e) {
     if (e.key !== 'Enter' && e.key !== ' ') return;
     var card = e.target.closest('.card');
-    if (!card || e.target.closest('.share-btn')) return;
+    if (!card || e.target.closest('.share-btn') || e.target.closest('.play-ic') || e.target.closest('.clip')) return;
     e.preventDefault();
-    openCard(card);
+    setCardCollapsed(card, !card.classList.contains('collapsed'));
   });
   function openCard(card) {
     var i = Number(card.getAttribute('data-idx'));
@@ -643,9 +828,7 @@
     }
     return Promise.resolve('insecure');
   }
-  function shareItem(i) {
-    if (isNaN(i) || i < 0 || i >= DATA.length) return;
-    var it = DATA[i];
+  function copyItemText(it) {
     var text = shareText(it);
     copyText(text).then(function (res) {
       if (res === 'ok') {
@@ -656,6 +839,228 @@
         openCopySheet(text, '没有拿到剪贴板权限。请在浏览器弹窗点「允许」后再点分享；或长按下面文本框 → 全选 → 复制。');
       }
     });
+  }
+
+  /* ---------- 带封面的分享：为有内嵌视频封面的条目生成 3:4 分享卡片 ---------- */
+  var shareSheetEl = $('shareSheet');
+  var shareIdx = -1, shareFile = null, shareUrl = '', shareToken = 0;
+  function loadImage(src) {
+    return new Promise(function (resolve, reject) {
+      var im = new Image();
+      im.onload = function () { resolve(im); };
+      im.onerror = reject;
+      im.src = src;
+    });
+  }
+  function rrect(ctx, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function wrapCanvasText(ctx, text, maxWidth, maxLines) {
+    var chars = Array.from ? Array.from(String(text || '')) : String(text || '').split('');
+    var lines = [], line = '';
+    var NO_START = '，。；：、！？）》」』”’…,.!?;:)';
+    for (var i = 0; i < chars.length; i++) {
+      var ch = chars[i];
+      var test = line + ch;
+      if (line && ctx.measureText(test).width > maxWidth) {
+        if (NO_START.indexOf(ch) >= 0 && line.length > 1) {
+          // 标点不放在行首：把前一个字带下来
+          var carry = line.slice(-1);
+          lines.push(line.slice(0, -1));
+          line = carry + ch;
+        } else {
+          lines.push(line);
+          line = ch;
+        }
+      } else {
+        line = test;
+      }
+    }
+    if (line) lines.push(line);
+    if (lines.length > maxLines) {
+      lines = lines.slice(0, maxLines);
+      var last = lines[maxLines - 1];
+      while (last.length > 1 && ctx.measureText(last + '…').width > maxWidth) last = last.slice(0, -1);
+      lines[maxLines - 1] = last + '…';
+    }
+    return lines;
+  }
+  function buildSharePoster(it, coverUrl) {
+    return loadImage(coverUrl).then(function (img) {
+      var c = document.createElement('canvas');
+      c.width = 1080; c.height = 1920;
+      var ctx = c.getContext('2d');
+      var FONT = '-apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif';
+
+      ctx.fillStyle = '#F3F6F5'; ctx.fillRect(0, 0, 1080, 1920);
+
+      // 顶部品牌
+      ctx.fillStyle = '#FFD84D'; ctx.beginPath(); ctx.arc(77, 76, 13, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0E7C5A'; ctx.font = '700 32px ' + FONT; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+      ctx.fillText('匹克球笔记 · 教程精选', 104, 88);
+
+      // 白色卡片
+      ctx.save();
+      ctx.shadowColor = 'rgba(18,40,33,.10)'; ctx.shadowBlur = 26; ctx.shadowOffsetY = 8;
+      rrect(ctx, 48, 112, 984, 1656, 34); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+      ctx.restore();
+      rrect(ctx, 48, 112, 984, 1656, 34); ctx.strokeStyle = '#E1E8E5'; ctx.lineWidth = 2; ctx.stroke();
+
+      // 封面 16:9 圆角裁切
+      var cx = 80, cy = 140, cw = 920, ch = 517.5;
+      var iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+      var tr = cw / ch, ir = iw / ih, sw, sh, sx, sy;
+      if (ir > tr) { sh = ih; sw = ih * tr; sx = (iw - sw) / 2; sy = 0; }
+      else { sw = iw; sh = iw / tr; sx = 0; sy = (ih - sh) / 2; }
+      ctx.save(); rrect(ctx, cx, cy, cw, ch, 24); ctx.clip(); ctx.drawImage(img, sx, sy, sw, sh, cx, cy, cw, ch); ctx.restore();
+
+      // 编号徽标
+      if (it.code) {
+        ctx.font = '700 30px ' + FONT;
+        var bw = ctx.measureText(it.code).width + 40;
+        rrect(ctx, cx + 20, cy + 20, bw, 56, 16); ctx.fillStyle = 'rgba(14,124,90,.94)'; ctx.fill();
+        ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'center'; ctx.fillText(it.code, cx + 20 + bw / 2, cy + 59);
+        ctx.textAlign = 'left';
+      }
+
+      // 标题
+      ctx.fillStyle = '#16211D'; ctx.font = '700 58px ' + FONT;
+      var tlines = wrapCanvasText(ctx, itemTitle(it), 916, 2);
+      var ty = 714;
+      for (var t = 0; t < tlines.length; t++) ctx.fillText(tlines[t], 84, ty + t * 68);
+
+      // 总结要点：9:16 长卡片，加大字号放完整总结（最多每条 3 行）
+      var y = ty + tlines.length * 68 + 10;
+      var sf = tlines.length > 1 ? 36 : 42;
+      var lh = tlines.length > 1 ? 52 : 60;
+      var sums = it.summary || [];
+      for (var k = 0; k < sums.length; k++) {
+        ctx.font = '400 ' + sf + 'px ' + FONT;
+        var sl = wrapCanvasText(ctx, sums[k], 848, 3);
+        if (y + sl.length * lh > 1744) break;
+        ctx.fillStyle = '#0E7C5A'; ctx.font = '700 ' + sf + 'px ' + FONT;
+        ctx.fillText((k + 1) + '.', 84, y + sf + 2);
+        ctx.fillStyle = '#2C3B35'; ctx.font = '400 ' + sf + 'px ' + FONT;
+        for (var j = 0; j < sl.length; j++) ctx.fillText(sl[j], 142, y + sf + 2 + j * lh);
+        y += sl.length * lh + 10;
+      }
+
+      // 底部行动条
+      rrect(ctx, 48, 1790, 984, 70, 35); ctx.fillStyle = '#0E7C5A'; ctx.fill();
+      ctx.fillStyle = '#FFFFFF'; ctx.font = '700 32px ' + FONT; ctx.textAlign = 'center';
+      ctx.fillText('点开链接看完整总结与视频片段', 540, 1836);
+      ctx.textAlign = 'left';
+
+      return new Promise(function (resolve, reject) {
+        c.toBlob(function (blob) { blob ? resolve(blob) : reject(new Error('poster blob empty')); }, 'image/png');
+      });
+    });
+  }
+  function closeShareSheet() {
+    shareSheetEl.classList.remove('open');
+    shareSheetEl.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('share-open');
+    shareIdx = -1; shareFile = null; shareToken++;
+    if (shareUrl) {
+      try { URL.revokeObjectURL(shareUrl); } catch (e) {}
+      shareUrl = '';
+    }
+  }
+  function downloadSharePoster(it) {
+    var href = shareUrl || (it && it.code && CLIPS[it.code] && CLIPS[it.code].poster);
+    if (!href) return;
+    var a = document.createElement('a');
+    a.href = href;
+    a.download = '匹克球-' + (it.code || '教程') + (shareUrl ? '-分享卡片.png' : '-封面.jpg');
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    showToast('封面分享图已保存，可去相册或「下载」里发送');
+  }
+  function openShareSheet(i) {
+    var it = DATA[i];
+    var clip = it && it.code && CLIPS[it.code];
+    if (!clip || !clip.poster) return false;
+    shareIdx = i; shareFile = null; shareToken++;
+    var token = shareToken;
+    if (shareUrl) { try { URL.revokeObjectURL(shareUrl); } catch (e) {} shareUrl = ''; }
+    var img = $('shareCardImg');
+    img.src = clip.poster;
+    var btn = $('sharePrimary');
+    btn.disabled = true; btn.textContent = '正在生成分享图…'; btn.setAttribute('data-can-share', '0');
+    $('shareTip').textContent = '正在生成带视频封面的分享图…';
+    pauseClipsIn(document);
+    document.body.classList.add('share-open');
+    shareSheetEl.classList.add('open');
+    shareSheetEl.setAttribute('aria-hidden', 'false');
+    buildSharePoster(it, clip.poster).then(function (blob) {
+      if (token !== shareToken) return;
+      shareUrl = URL.createObjectURL(blob);
+      img.src = shareUrl;
+      try {
+        shareFile = new File([blob], '匹克球-' + (it.code || '教程') + '-分享卡片.png', { type: 'image/png' });
+      } catch (e) { shareFile = null; }
+      var can = false;
+      try {
+        var payload = { files: [shareFile], title: itemTitle(it), text: shareText(it) };
+        can = !!(shareFile && navigator.share && navigator.canShare && navigator.canShare(payload));
+      } catch (e) { can = false; }
+      btn.disabled = false;
+      btn.setAttribute('data-can-share', can ? '1' : '0');
+      btn.textContent = can ? '发送带封面的分享图' : '保存封面分享图';
+      $('shareTip').textContent = can
+        ? '分享图已带上视频封面，对方一眼认出是哪条动作。'
+        : '分享图已带上视频封面。点保存会下载图片；也可以长按上方图片保存，再发微信。';
+    }).catch(function () {
+      if (token !== shareToken) return;
+      btn.disabled = false;
+      btn.textContent = '保存封面图';
+      btn.setAttribute('data-can-share', '0');
+      $('shareTip').textContent = '分享卡片生成失败，已显示原始封面；可长按封面图片保存。';
+    });
+    return true;
+  }
+  $('shareSheetClose').addEventListener('click', closeShareSheet);
+  $('shareSheetMask').addEventListener('click', closeShareSheet);
+  $('sharePrimary').addEventListener('click', function () {
+    if (shareIdx < 0) return;
+    var it = DATA[shareIdx];
+    if (!it || this.disabled) return;
+    if (this.getAttribute('data-can-share') === '1' && shareFile && navigator.share) {
+      var payload = { files: [shareFile], title: itemTitle(it), text: shareText(it) };
+      navigator.share(payload).then(function () {
+        closeShareSheet();
+      }).catch(function (err) {
+        if (err && err.name === 'AbortError') return;
+        downloadSharePoster(it);
+      });
+    } else {
+      downloadSharePoster(it);
+    }
+  });
+  $('shareCopyText').addEventListener('click', function () {
+    if (shareIdx < 0) return;
+    var it = DATA[shareIdx];
+    closeShareSheet();
+    if (it) copyItemText(it);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && shareSheetEl.classList.contains('open')) closeShareSheet();
+  });
+
+  function shareItem(i) {
+    if (isNaN(i) || i < 0 || i >= DATA.length) return;
+    var it = DATA[i];
+    var clip = it.code && CLIPS[it.code];
+    if (clip && clip.poster) {
+      if (openShareSheet(i)) return;
+    }
+    copyItemText(it);
   }
 
   /* ---------- 播放器 ---------- */

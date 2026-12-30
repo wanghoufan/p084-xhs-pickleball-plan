@@ -3,6 +3,8 @@ package com.wanghoufan.pickleball
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.graphics.BitmapFactory
+import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -13,6 +15,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -24,6 +27,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -35,11 +39,19 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -47,6 +59,14 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.annotation.OptIn
+import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.ui.AspectRatioFrameLayout
+import androidx.media3.ui.PlayerView
 
 sealed interface ListRow {
     data class Header(val ch: Int) : ListRow
@@ -307,6 +327,8 @@ private fun ChapterHeader(ch: Int, name: String) {
 
 @Composable
 private fun LessonCard(lesson: Lesson, sumOpen: Boolean, onShare: () -> Unit, onOpen: () -> Unit) {
+    val ctx = LocalContext.current
+    val clipUri = remember(lesson.code) { VideoStore.bundledClipUri(ctx, lesson.code) }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -376,6 +398,10 @@ private fun LessonCard(lesson: Lesson, sumOpen: Boolean, onShare: () -> Unit, on
                 }
             }
         }
+        if (sumOpen && clipUri != null) {
+            Spacer(Modifier.height(10.dp))
+            InlineClip(code = lesson.code, uri = clipUri)
+        }
         if (sumOpen && lesson.summary.isNotEmpty()) {
             Spacer(Modifier.height(8.dp))
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -398,6 +424,95 @@ private fun LessonCard(lesson: Lesson, sumOpen: Boolean, onShare: () -> Unit, on
                         )
                     }
                 }
+            }
+        }
+    }
+}
+
+
+@OptIn(UnstableApi::class)
+@Composable
+private fun InlineClip(code: String, uri: Uri) {
+    val ctx = LocalContext.current
+    val poster = remember(code) {
+        try {
+            ctx.assets.open("clips/$code.jpg").use { BitmapFactory.decodeStream(it)?.asImageBitmap() }
+        } catch (e: Exception) {
+            null
+        }
+    }
+    var started by remember(code) { mutableStateOf(false) }
+    var playing by remember(code) { mutableStateOf(false) }
+    val player = remember(code) {
+        ExoPlayer.Builder(ctx).build().apply {
+            setMediaItem(MediaItem.fromUri(uri))
+            repeatMode = Player.REPEAT_MODE_ONE
+            prepare()
+        }
+    }
+    DisposableEffect(player) {
+        val listener = object : Player.Listener {
+            override fun onIsPlayingChanged(isPlaying: Boolean) {
+                playing = isPlaying
+            }
+        }
+        player.addListener(listener)
+        onDispose {
+            player.removeListener(listener)
+            player.release()
+        }
+    }
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .aspectRatio(16f / 9f)
+            .clip(RoundedCornerShape(10.dp))
+            .background(Color(0xFF0C1210))
+            .clickable {
+                if (!started) {
+                    started = true
+                    player.play()
+                } else if (player.isPlaying) {
+                    player.pause()
+                } else {
+                    player.play()
+                }
+            },
+        contentAlignment = Alignment.Center
+    ) {
+        if (started) {
+            AndroidView(
+                factory = { c ->
+                    PlayerView(c).apply {
+                        this.player = player
+                        useController = false
+                        resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+                    }
+                },
+                modifier = Modifier.fillMaxSize()
+            )
+        } else if (poster != null) {
+            Image(
+                bitmap = poster,
+                contentDescription = "$code 精华片段封面",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+        }
+        if (!started || !playing) {
+            Box(
+                modifier = Modifier
+                    .size(58.dp)
+                    .clip(CircleShape)
+                    .background(Accent.copy(alpha = 0.88f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.PlayArrow,
+                    contentDescription = "播放 $code 片段",
+                    tint = Color.White,
+                    modifier = Modifier.size(30.dp)
+                )
             }
         }
     }

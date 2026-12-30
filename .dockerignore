@@ -1,0 +1,9 @@
+# 只允许 clip_tool.py 进入镜像构建上下文，避免 APK、视频、证据等被打进镜像。
+*
+!pwa
+pwa/*
+!pwa/tools
+pwa/tools/*
+!pwa/tools/clip_tool.py
+**/__pycache__
+**/*.pyc

@@ -189,6 +189,7 @@ private fun VideoArea(lesson: Lesson) {
     val videoFile = remember(lesson.code) { VideoStore.videoFile(ctx, lesson.code) }
     val hasVideo = remember(lesson.code) { VideoStore.hasVideo(ctx, lesson.code) }
     val subtitles = remember(lesson.code) { VideoStore.subtitles(ctx, lesson.code) }
+    val bundledClip = remember(lesson.code) { VideoStore.bundledClipUri(ctx, lesson.code) }
 
     Box(
         modifier = Modifier
@@ -197,7 +198,9 @@ private fun VideoArea(lesson: Lesson) {
             .background(Color(0xFF0C1210))
     ) {
         if (hasVideo) {
-            LocalVideoPlayer(video = videoFile, subtitles = subtitles, modifier = Modifier.fillMaxSize())
+            LocalVideoPlayer(uri = Uri.fromFile(videoFile), subtitles = subtitles, modifier = Modifier.fillMaxSize())
+        } else if (bundledClip != null) {
+            LocalVideoPlayer(uri = bundledClip, subtitles = emptyList(), modifier = Modifier.fillMaxSize())
         } else {
             Column(
                 modifier = Modifier.fillMaxSize().padding(20.dp),
@@ -227,11 +230,11 @@ private fun VideoArea(lesson: Lesson) {
 
 @OptIn(UnstableApi::class)
 @Composable
-private fun LocalVideoPlayer(video: File, subtitles: List<SubtitleFile>, modifier: Modifier = Modifier) {
+private fun LocalVideoPlayer(uri: Uri, subtitles: List<SubtitleFile>, modifier: Modifier = Modifier) {
     val ctx = LocalContext.current
-    val player = remember(video.absolutePath) {
+    val player = remember(uri.toString()) {
         ExoPlayer.Builder(ctx).build().apply {
-            val builder = MediaItem.Builder().setUri(Uri.fromFile(video))
+            val builder = MediaItem.Builder().setUri(uri)
             if (subtitles.isNotEmpty()) {
                 val configs = subtitles.map { s ->
                     val mime = if (s.file.extension.equals("vtt", true)) MimeTypes.TEXT_VTT else MimeTypes.APPLICATION_SUBRIP
