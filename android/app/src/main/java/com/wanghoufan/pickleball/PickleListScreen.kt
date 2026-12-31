@@ -386,12 +386,13 @@ private fun LessonCard(lesson: Lesson, sumOpen: Boolean, onShare: () -> Unit, on
                     modifier = Modifier
                         .size(34.dp)
                         .clip(CircleShape)
-                        .background(AccentWeak),
+                        .background(AccentWeak)
+                        .clickable { openLessonInXiaohongshu(ctx, lesson) },
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Default.PlayArrow,
-                        contentDescription = null,
+                        contentDescription = "在小红书打开 ${lesson.code}",
                         tint = Accent,
                         modifier = Modifier.size(18.dp)
                     )

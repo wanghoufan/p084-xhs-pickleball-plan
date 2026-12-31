@@ -25,6 +25,8 @@ def main():
             "code": str(it.get("code", "")),
             "ch": int(it.get("ch", 0)),
             "title": str(it.get("title", "")),
+            "id": str(it.get("id", "")),
+            "token": str(it.get("token", "")),
             "summary": list(it.get("summary") or []),
         })
     assert len(out_items) == 235, f"期望 235 条，实际 {len(out_items)}"

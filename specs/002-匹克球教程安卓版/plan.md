@@ -49,3 +49,12 @@ android/
 - 详情：`DetailScreen.kt` 在无本机完整视频时回退内置片段，仍保留 `files/media/<编号>.mp4` + 外挂字幕预留；无本机也无内置时保留「视频待接入」。
 - 版本：`versionCode 2` / `versionName 0.2.0`；APK `android/app/build/outputs/apk/debug/app-debug.apk`（40,260,385 bytes，SHA-256 `3b0891acb11a27bf221307adb8e805b4d8185593a5b7835d1c6e2e990ab5d8a5`），无 `INTERNET` 权限。
 - 真机：红米 Note 12T Pro（列表内嵌 2-5、详情 2-4/2-5 播放；截图与 QA `evidence/QA-安卓版-内置片段-2026-12-30.md`）；OPPO PLG110（`adb install -r` 成功、versionName 0.2.0/versionCode 2、启动列表正常；`evidence/QA-安卓版-OPPO安装-2026-12-30.md`）；OPPO 自带浏览器打开线上 PWA v0.3.1 通过（同设备截图在 001 evidence）。
+
+
+## 增量方案（2026-12-31：右侧播放键跳转小红书）
+
+- 依据：`intent.md`「追加批准与变更（2026-12-31：右侧播放键跳转小红书）」；分流 A 直接承接，轻量增量整改。
+- 数据：`android/tools/sync_web_data.py` 把 `pwa/data.js` 的 `id`、`token` 写入 `android/app/src/main/assets/data.json`；`Data.kt` 的 `Lesson` 增加 `id/token`。
+- 交互：`PickleListScreen.kt` 列表卡片右上角播放按钮绑定 `openLessonInXiaohongshu(ctx, lesson)`；用 `xhsdiscover://video_feed/<id>?xsec_token=…&xsec_source=pc_user`，`ActivityNotFoundException` 回退 `https://www.xiaohongshu.com/explore/<id>`；其余区域不跳转。
+- 版本：`versionCode 3` / `versionName 0.2.1`；APK `android/app/build/outputs/apk/debug/app-debug.apk`（40,189,889 bytes，SHA-256 `56ae373d07d283a5623b2eeec623de29c72e79784603362ecc82b4987dcf76c3`）。
+- 真机：红米 Note 12T Pro 安装 `0.2.1`，点 2-5 右侧播放键唤起小红书（`com.xingin.xhs/...HalfWelcomeActivity`，显示 2-5 视频封面与登录提示）；证据 `evidence/QA-安卓版-右侧播放键跳转小红书-2026-12-31.md`。

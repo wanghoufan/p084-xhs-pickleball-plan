@@ -1,5 +1,13 @@
 # 更新记录｜匹克球笔记（网页版 PWA + 安卓版）
 
+## 安卓版 0.2.1（本地开发候选 · 未发布 · 2026-12-31 构建）
+
+- 状态：本地开发包，未上架应用商店、未纳入用户可见更新记录（无设置/关于页，N/A）；不写入「已发布」列表。
+- 构建标识：`android/app/build/outputs/apk/debug/app-debug.apk`（40,189,889 bytes，SHA-256 `56ae373d07d283a5623b2eeec623de29c72e79784603362ecc82b4987dcf76c3`）；versionName `0.2.1` / versionCode `3`。
+- 修复：列表卡片右上角播放键绑定跳转小红书，使用 `xhsdiscover://video_feed/<id>` 直达视频笔记；未安装小红书时回退官方笔记页；其余区域不跳转。
+- 真机：已安装 Redmi Note 12T Pro，实测点 2-5 右侧播放键唤起小红书并显示 2-5 视频封面。
+- SDD 证据指针：`specs/002-匹克球教程安卓版/evidence/QA-安卓版-右侧播放键跳转小红书-2026-12-31.md`
+
 ## 0.3.1（网页版补丁发布 · 2026-12-30）
 
 - 发布渠道：GitHub Pages `https://wanghoufan.github.io/p084-xhs-pickleball-plan/`

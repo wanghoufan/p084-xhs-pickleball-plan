@@ -1,13 +1,18 @@
 package com.wanghoufan.pickleball
 
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
+import android.widget.Toast
 import org.json.JSONObject
 
 data class Lesson(
     val code: String,
     val ch: Int,
     val title: String,
+    val id: String,
+    val token: String,
     val summary: List<String>
 )
 
@@ -40,6 +45,8 @@ object LessonRepo {
                     code = o.optString("code", ""),
                     ch = o.optInt("ch", 0),
                     title = o.optString("title", ""),
+                    id = o.optString("id", ""),
+                    token = o.optString("token", ""),
                     summary = sums
                 )
             )
@@ -59,6 +66,27 @@ object LessonRepo {
 }
 
 const val WEB_BASE = "https://wanghoufan.github.io/p084-xhs-pickleball-plan/"
+
+/* 只有右侧播放键会调用：用小红书官方 Deeplink 的 video_feed 入口直达视频笔记；
+   App 未安装或无法唤起时，回退到小红书官方笔记页。 */
+fun openLessonInXiaohongshu(ctx: Context, lesson: Lesson) {
+    val id = lesson.id
+    if (id.isBlank()) return
+    val token = Uri.encode(lesson.token)
+    val appUri = Uri.parse("xhsdiscover://video_feed/$id?xsec_token=$token&xsec_source=pc_user")
+    val webUri = Uri.parse("https://www.xiaohongshu.com/explore/$id?xsec_token=$token&xsec_source=pc_user")
+    try {
+        ctx.startActivity(Intent(Intent.ACTION_VIEW, appUri))
+    } catch (e: ActivityNotFoundException) {
+        try {
+            ctx.startActivity(Intent(Intent.ACTION_VIEW, webUri))
+        } catch (_: Exception) {
+            Toast.makeText(ctx, "没有找到小红书或浏览器", Toast.LENGTH_SHORT).show()
+        }
+    } catch (_: Exception) {
+        Toast.makeText(ctx, "打开小红书失败", Toast.LENGTH_SHORT).show()
+    }
+}
 
 fun lessonDisplayTitle(l: Lesson): String =
     if (l.code.isNotEmpty() && !l.title.contains(l.code)) "${l.code} ${l.title}" else l.title

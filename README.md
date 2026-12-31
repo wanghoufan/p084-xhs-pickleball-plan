@@ -19,12 +19,13 @@
   - 精华片段选段工具：按 Docker 规范常驻 `http://127.0.0.1:8150`（实例事实见 `docs/self-hosted-docker.md`），支持多段起止点保存/试听/拼接导出；本地备用 `python3 pwa/tools/clip_tool.py --videos "<原视频目录>"`。
   - 实测记录与截图：`specs/001-匹克球教程PWA/evidence/`。
 
-- `android/`：**匹克球笔记 Android 版**（产品版本 0.2.0，本地开发包，未上架应用商店）。
+- `android/`：**匹克球笔记 Android 版**（产品版本 0.2.1，本地开发包，未上架应用商店）。
   - Kotlin + Jetpack Compose + Media3/ExoPlayer；包名 `com.wanghoufan.pickleball`，应用名「匹克球笔记」，最低 Android 11（minSdk 30）。
   - 内置 `assets/data.json`（由 `android/tools/sync_web_data.py` 从 `pwa/` 同步生成）：235 条列表、154 条总结、11 章主题、搜索、章节筛选、总结开关、状态持久化，卡片右上角分享文案与网页版一致并指向 GitHub Pages 网页版。
   - 列表卡片内嵌 5 条精华片段（`assets/clips/<编号>.mp4` + `.jpg`）：卡片内直接显示封面与播放键，点击视频即可在列表内预览，不自动播放；关闭总结时视频与总结一起隐藏。详情页顶部 16:9 视频区优先播放本机完整视频 `files/media/<编号>.mp4` + 外挂字幕 `<编号>.zh.srt` / `<编号>.en.srt`（也支持 `.vtt`），没有本机完整视频时回退播放内置片段；纯离线、不申请联网权限。
+  - 卡片右上角播放键：通过 `xhsdiscover://video_feed/<id>` 唤起小红书直达视频笔记，未安装小红书时回退官方笔记页；标题、总结、分享、视频预览区域不跳转。
   - 构建：`cd android && JAVA_HOME=/opt/homebrew/opt/openjdk@21 ./gradlew assembleDebug` → `android/app/build/outputs/apk/debug/app-debug.apk`。
-  - 真机验收与截图：`specs/002-匹克球教程安卓版/evidence/QA-安卓版-2026-12-28.md`（红米 Note 11 5G）、`QA-安卓版-内置片段-2026-12-30.md`（红米 Note 12T Pro）、`QA-安卓版-OPPO安装-2026-12-30.md`（OPPO PLG110）。
+  - 真机验收与截图：`specs/002-匹克球教程安卓版/evidence/QA-安卓版-2026-12-28.md`（红米 Note 11 5G）、`QA-安卓版-内置片段-2026-12-30.md`（红米 Note 12T Pro）、`QA-安卓版-OPPO安装-2026-12-30.md`（OPPO PLG110）、`QA-安卓版-右侧播放键跳转小红书-2026-12-31.md`（0.2.1）。
 
 ## 项目信息
 
